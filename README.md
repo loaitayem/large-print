@@ -1,6 +1,6 @@
 # Fabroq Large Print
 
-Large print puzzles, diaries, planners and score sheets to print: https://loaitayem.github.io/large-print/
+Large print puzzles to print, plus large print diaries, planners and score sheets: https://loaitayem.github.io/large-print/
 
 ## Free puzzles to print
 
@@ -12,6 +12,10 @@ Every puzzle PDF is free and has the answers at the end.
 - [Free large print cryptograms](https://loaitayem.github.io/large-print/large-print-cryptograms/)
 - [Free large print trivia for seniors](https://loaitayem.github.io/large-print/large-print-trivia/)
 - [Free large print puzzles about Westerns](https://loaitayem.github.io/large-print/large-print-westerns-puzzles/)
+
+## 2027 Planner
+
+[2027 Planner with hourly time slots](https://loaitayem.github.io/large-print/2027-planner/): print the January pages for free, or buy the paperback.
 
 ## Diaries
 
