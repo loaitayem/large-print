@@ -39,6 +39,12 @@ const Logic = (() => {
     }
     return { ...found, steps }
   }
-  return { hint, candidates, UNITS, PEERS }
+  // How far to scroll so that the marked squares and the message stand in the window together: with the whole grid when that fits, else without. Heights are measured from the top of the window.
+  const move = (height, grid, high, low) => {
+    if (high >= 0 && low <= height) return 0
+    const top = [Math.min(grid, high), high].find(t => low - t <= height - 16) ?? high
+    return top - 8
+  }
+  return { hint, candidates, UNITS, PEERS, move }
 })()
 if (typeof module !== 'undefined') module.exports = Logic

@@ -24,9 +24,10 @@
     const held = new Set(found.flatMap(w => at[w].cells))
     cells.forEach((e, i) => { e.tabIndex = i === here ? 0 : -1; e.setAttribute('aria-selected', i === first); e.setAttribute('aria-label', `${grid[i]}, ${say('cell', { r: Math.floor(i / n) + 1, c: i % n + 1 })}` + (held.has(i) ? ', ' + W.held : '') + (asked?.step === 2 && at[asked.word].from === i ? ', ' + W.circled : '')) })
     for (const b of $('list').querySelectorAll('button')) { const f = found.includes(b.dataset.word); b.classList.toggle('got', f); b.setAttribute('aria-label', b.dataset.word + (f ? ', ' + W.held : '')); b.classList.toggle('asked', asked?.word === b.dataset.word) }
-    LEVELS.forEach(l => $(l).setAttribute('aria-pressed', l === level)); $('count').value = number; $('before').disabled = number <= 1; $('after').disabled = number >= COUNT; $('left').textContent = say('left', { n: found.length, all: words.length })
+    LEVELS.forEach(l => $(l).setAttribute('aria-pressed', l === level)); $('count').value = number; named(); $('before').disabled = number <= 1; $('after').disabled = number >= COUNT; $('left').textContent = say('left', { n: found.length, all: words.length })
   }
-  const list = () => { for (let k = 1; k <= COUNT; k++) { const o = $('count').options[k - 1] || $('count').appendChild(new Option('', k)), t = `${k}. ${PUZZLES.themes[k - 1]}` + (games[`${level}-${k}`]?.d ? ', ' + W.done : ''); if (o.textContent !== t) o.textContent = t } }
+  const named = () => { $('named').textContent = $('count').selectedOptions[0]?.textContent || '' } // the menu's own line cuts long names, so this one shows them
+  const list = () => { for (let k = 1; k <= COUNT; k++) { const o = $('count').options[k - 1] || $('count').appendChild(new Option('', k)), t = `${k}. ${PUZZLES.themes[k - 1]}` + (games[`${level}-${k}`]?.d ? ', ' + W.done : ''); if (o.textContent !== t) o.textContent = t }; named() }
 
   function open(l, k) {
     level = l; number = k; const [g, w] = PUZZLES[l][k - 1].split('|'); grid = g; words = w.split(' '); n = Math.sqrt(g.length); at = {}
@@ -34,7 +35,7 @@
     const old = games[`${l}-${k}`]?.f; found = Array.isArray(old) ? [...new Set(old)].filter(x => words.includes(x)) : []
     first = -1; here = 0; drag = null; quiet(); $('theme').textContent = theme(); $('paper').textContent = `${W[level]} · © 2026 FABROQ LLC`; $('ink').setAttribute('viewBox', `0 0 ${n} ${n}`); $('grid').style.setProperty('--n', n)
     cells = []; $('rows').replaceChildren(...Array.from({ length: n }, (_, r) => { const row = document.createElement('div'); row.setAttribute('role', 'row'); for (let c = 0; c < n; c++) { const e = row.appendChild(document.createElement('div')); e.setAttribute('role', 'gridcell'); e.className = 'cell'; e.textContent = grid[r * n + c]; cells.push(e) } return row }))
-    $('list').replaceChildren(...words.map(x => { const li = document.createElement('li'), b = li.appendChild(document.createElement('button')); b.type = 'button'; b.dataset.word = x; b.textContent = x; b.addEventListener('click', () => { if (found.includes(x)) { quiet(); tell(say('had', { word: x })); return draw() } help(x) }); return li }))
+    $('list').replaceChildren(...words.map(x => { const li = document.createElement('li'), b = li.appendChild(document.createElement('button')); b.type = 'button'; b.dataset.word = x; b.textContent = x; b.addEventListener('click', () => { if (found.includes(x)) { quiet(); tell(say('had', { word: x })); draw(); return bring([]) } help(x) }); return li }))
     list(); tell(solved() ? say('solved', { n: words.length }) : W.pick); draw(); save()
   }
   function test(a, b) {
@@ -47,9 +48,14 @@
     if (first >= 0 && Logic.cells(n, first, i)) return test(first, i)
     first = i; sure = false; tell(W.last); draw()
   }
+  const bring = marked => { // Hint can be pressed far below the grid on a small screen
+    const s = $('say').getBoundingClientRect(), m = marked.map(i => cells[i].getBoundingClientRect()), by = Logic.move(innerHeight, cells[0].getBoundingClientRect().top, Math.min(s.top, ...m.map(r => r.top)), Math.max(s.bottom, ...m.map(r => r.bottom)))
+    if (by) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
   function help(w) { // first the row, then the letter and the way
     if (asked?.word === w) asked.step = 2; else { quiet(); asked = { word: w, step: 1 } } sure = false
     const p = at[w]; tell(asked.step === 1 ? say('row', { word: w, r: Math.floor(p.from / n) + 1 }) : say('starts', { word: w, way: W['way' + p.way] })); draw()
+    bring(asked.step === 2 ? [p.from] : [...Array(n).keys()].map(c => p.from - p.from % n + c))
   }
   const spot = e => { const b = $('rows').getBoundingClientRect(); return [(e.clientY - b.top) / b.height * n - .5, (e.clientX - b.left) / b.width * n - .5] }, keep = v => Math.max(0, Math.min(n - 1, Math.round(v)))
   const board = $('grid')
@@ -65,7 +71,7 @@
   })
   // a screen reader presses a letter without a pointer: such a click has no detail count
   board.addEventListener('click', e => { const i = cells.indexOf(e.target); if (e.detail === 0 && i >= 0) press(i) })
-  $('hint').addEventListener('click', () => { if (solved()) return tell(say('solved', { n: words.length })); help(asked ? asked.word : words.find(x => !found.includes(x))) })
+  $('hint').addEventListener('click', () => { if (solved()) { tell(say('solved', { n: words.length })); return bring([]) } help(asked ? asked.word : words.find(x => !found.includes(x))) })
   $('again').addEventListener('click', () => { if (!sure) { quiet(); sure = true; tell(W.sure); return draw() } found = []; first = -1; quiet(); tell(W.pick); draw(); save() })
   $('print').addEventListener('click', () => window.print())
   LEVELS.forEach(l => $(l).addEventListener('click', () => open(l, number))); $('before').addEventListener('click', () => open(level, number - 1)); $('after').addEventListener('click', () => open(level, number + 1)); $('count').addEventListener('change', e => open(level, Number(e.target.value))); $('today').addEventListener('click', () => open(level, today))

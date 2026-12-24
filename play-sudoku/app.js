@@ -30,10 +30,11 @@
       e.setAttribute('aria-label', `${say('cell', at(i))}: ${v || (list.length ? `${W.noted} ${list.join(' ')}` : W.empty)}` + (given[i] ? ', ' + W.printed : wrong.has(i) ? ', ' + W.wrong : ''))
     })
     for (let d = 1; d < 10; d++) $('d' + d).classList.toggle('done', value.filter(v => v === d).length >= 9)
-    LEVELS.forEach(l => $(l).setAttribute('aria-pressed', l === level)); $('count').value = number; $('paper').textContent = `${W[level]} · ${say('count', { n: number })} · © 2026 FABROQ LLC`
+    LEVELS.forEach(l => $(l).setAttribute('aria-pressed', l === level)); $('count').value = number; named(); $('paper').textContent = `${W[level]} · ${say('count', { n: number })} · © 2026 FABROQ LLC`
     $('notes').textContent = small ? W.on : W.off; $('notes').setAttribute('aria-pressed', small); $('undo').disabled = !past.length; $('before').disabled = number <= 1; $('after').disabled = number >= COUNT
   }
-  const list = () => { for (let n = 1; n <= COUNT; n++) { const o = $('count').options[n - 1] || $('count').appendChild(new Option('', n)), t = say('count', { n }) + (games[`${level}-${n}`]?.d ? ', ' + W.done : ''); if (o.textContent !== t) o.textContent = t } }
+  const named = () => { $('named').textContent = $('count').selectedOptions[0]?.textContent || '' } // the menu's own line cuts long names, so this one shows them
+  const list = () => { for (let n = 1; n <= COUNT; n++) { const o = $('count').options[n - 1] || $('count').appendChild(new Option('', n)), t = say('count', { n }) + (games[`${level}-${n}`]?.d ? ', ' + W.done : ''); if (o.textContent !== t) o.textContent = t }; named() }
   function open(l, n) {
     level = l; number = n; given = [...PUZZLES[l][n - 1]].map(Number); answer = solve(given); value = [...given]; notes = Array(81).fill(0); past = []; wrong = new Set(); quiet()
     const g = games[`${l}-${n}`]; if (g && /^[0-9]{81}$/.test(g.v)) { value = [...g.v].map((x, i) => given[i] || Number(x)); if (Array.isArray(g.n) && g.n.length === 81) notes = g.n.map(x => x & 511) }
@@ -49,6 +50,10 @@
     tell(...(solved() ? [W.solved] : full() ? [W.full] : [])); draw(); save()
   }
   function check() { quiet(); wrong = new Set(value.map((v, i) => v && v !== answer[i] ? i : -1).filter(i => i >= 0)); tell(solved() ? W.solved : wrong.size > 1 ? say('wrongs', { n: wrong.size }) : wrong.size ? W.wrong1 : W.fine); draw() }
+  const bring = marked => { // Hint can be pressed far below the grid on a small screen
+    const s = $('say').getBoundingClientRect(), m = marked.map(i => cells[i].getBoundingClientRect()), by = Logic.move(innerHeight, cells[0].getBoundingClientRect().top, Math.min(s.top, ...m.map(r => r.top)), Math.max(s.bottom, ...m.map(r => r.bottom)))
+    if (by) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
   function hint() {
     if (solved()) return tell(W.solved)
     const bad = value.findIndex((v, i) => v && v !== answer[i])
@@ -60,7 +65,7 @@
     tell(...(h.steps.length ? [W.thought] : []), ...lines); draw()
   }
   for (let d = 1; d < 10; d++) $('d' + d).addEventListener('click', () => put(d))
-  $('erase').addEventListener('click', () => put(0)); $('hint').addEventListener('click', hint); $('check').addEventListener('click', check); $('print').addEventListener('click', () => window.print())
+  $('erase').addEventListener('click', () => put(0)); $('hint').addEventListener('click', () => { hint(); bring(told.length ? told : sel >= 0 ? [sel] : []) }); $('check').addEventListener('click', () => { check(); bring([...wrong]) }); $('print').addEventListener('click', () => window.print())
   $('notes').addEventListener('click', () => { small = !small; draw() })
   $('undo').addEventListener('click', () => { if (!past.length) return; [value, notes] = past.pop(); wrong = new Set(); quiet(); tell(); draw(); save() })
   $('again').addEventListener('click', () => { if (!sure) { quiet(); sure = true; tell(W.sure); return draw() } keep(); value = [...given]; notes = Array(81).fill(0); wrong = new Set(); quiet(); tell(W.pick); draw(); save() })
