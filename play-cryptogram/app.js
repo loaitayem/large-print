@@ -23,7 +23,7 @@
     $('left').textContent = say('left', { n: g.codes.filter(c => value[c]).length, all: g.codes.length }); $('number').value = number; named(); $('level').value = level; $('leveled').textContent = $('level').selectedOptions[0].textContent; $('before').disabled = number <= 1; $('after').disabled = number >= COUNT
   }
   function open(n) {
-    number = n; const p = PUZZLES[n - 1]; g = Logic.read(p, level); value = Logic.keep(g, games[slot()]?.v); wrong = new Set(); sure = false; here = Logic.next(g, value, -1); if (here < 0) here = 0
+    Offer.hide(); number = n; const p = PUZZLES[n - 1]; g = Logic.read(p, level); value = Logic.keep(g, games[slot()]?.v); wrong = new Set(); sure = false; here = Logic.next(g, value, -1); if (here < 0) here = 0
     $('theme').textContent = p.theme; $('text').style.setProperty('--m', Math.max(...g.words.map(w => w.length))); cells = []
     $('text').replaceChildren(...g.words.map(w => { const box = document.createElement('span'); box.className = 'word'; for (const s of w) { const e = box.appendChild(document.createElement('span')), a = e.appendChild(document.createElement('b')); if (s.sign) { e.className = 'sign'; a.textContent = s.sign; continue } e.className = 'cell'; e.setAttribute('role', 'button'); e.appendChild(document.createElement('i')).textContent = s.code; cells.push(e) } return box }))
     list(); tell(solved() ? won() : ''); draw(); save()
@@ -36,7 +36,7 @@
     if (l) { const a = g.codes.find(x => value[x] === l && x !== c); if (a && g.given.has(a)) return tell(say('taken', { l })); if (a) { delete value[a]; wrong.delete(a); text = say('moved', { l, a, b: c }) } value[c] = l } else delete value[c]
     wrong.delete(c); if (l) here = Logic.next(g, value, here); after(text)
   }
-  const after = text => { const end = solved(); tell(end ? won() : full() ? W.full : text); draw(); save(); if (end) { list(); bring() } }
+  const after = text => { const end = solved(); tell(end ? won() : full() ? W.full : text); draw(); save(); if (end) { list(); Offer.done(games); bring() } }
   function check() { sure = false; const mine = g.codes.filter(c => value[c] && !g.given.has(c)); wrong = new Set(mine.filter(c => value[c] !== g.answer[c])); tell(solved() ? won() : wrong.size > 1 ? say('wrongs', { n: wrong.size }) : wrong.size ? W.wrong1 : mine.length ? W.fine : W.none); draw() }
   function show() { // the pressed letter when it is still open, else the next open one
     sure = false; if (solved()) return tell(won())
@@ -44,7 +44,7 @@
     const c = code(), l = g.answer[c], a = g.codes.find(x => value[x] === l && x !== c); if (a) { delete value[a]; wrong.delete(a) } value[c] = l; wrong.delete(c); after(say('shown', { l }))
   }
   const bring = () => { // the buttons can stand far below the sentence on a small screen
-    const box = e => e.getBoundingClientRect(), m = [box(cells[here]), box($('say')), box($('keys'))], by = Logic.move(innerHeight, box($('text')).top, Math.min(...m.map(r => r.top)), Math.max(...m.map(r => r.bottom)))
+    const box = e => e.getBoundingClientRect(), m = [box(cells[here]), box($('say')), box($('offer').hidden ? $('keys') : $('offer'))], by = Logic.move(innerHeight, box($('text')).top, Math.min(...m.map(r => r.top)), Math.max(...m.map(r => r.bottom)))
     if (by) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
   const line = up => { // the nearest square in the row above or below
@@ -64,7 +64,7 @@
   for (const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') { const b = keys[l] = document.createElement('button'); b.type = 'button'; b.textContent = l; b.addEventListener('click', () => put(l)); $('keys').insertBefore(b, $('erase')) }
   let group; PUZZLES.forEach((p, i) => { if (group?.label !== p.theme) { group = $('number').appendChild(document.createElement('optgroup')); group.label = p.theme } group.appendChild(new Option('', i + 1)) })
   $('erase').addEventListener('click', () => put('')); $('check').addEventListener('click', () => { check(); bring() }); $('show').addEventListener('click', () => { show(); bring() }); $('print').addEventListener('click', () => window.print())
-  $('again').addEventListener('click', () => { if (!sure) { sure = true; return tell(W.sure) } value = Logic.keep(g, ''); wrong = new Set(); sure = false; here = Logic.next(g, value, -1); tell(''); draw(); save() })
+  $('again').addEventListener('click', () => { if (!sure) { sure = true; return tell(W.sure) } Offer.hide(); value = Logic.keep(g, ''); wrong = new Set(); sure = false; here = Logic.next(g, value, -1); tell(''); draw(); save() })
   $('before').addEventListener('click', () => open(number - 1)); $('after').addEventListener('click', () => open(number + 1)); $('number').addEventListener('change', e => open(Number(e.target.value))); $('level').addEventListener('change', e => { level = e.target.value; open(number) })
   open(number)
 })()

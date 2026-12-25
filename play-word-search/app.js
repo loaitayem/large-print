@@ -30,17 +30,17 @@
   const list = () => { for (let k = 1; k <= COUNT; k++) { const o = $('count').options[k - 1] || $('count').appendChild(new Option('', k)), t = `${k}. ${PUZZLES.themes[k - 1]}` + (games[`${level}-${k}`]?.d ? ', ' + W.done : ''); if (o.textContent !== t) o.textContent = t }; named() }
 
   function open(l, k) {
-    level = l; number = k; const [g, w] = PUZZLES[l][k - 1].split('|'); grid = g; words = w.split(' '); n = Math.sqrt(g.length); at = {}
+    Offer.hide(); level = l; number = k; const [g, w] = PUZZLES[l][k - 1].split('|'); grid = g; words = w.split(' '); n = Math.sqrt(g.length); at = {}
     for (const x of words) { const p = Logic.find(n, grid, x)[0]; at[x] = { ...p, cells: Logic.cells(n, p.from, p.to) } }
     const old = games[`${l}-${k}`]?.f; found = Array.isArray(old) ? [...new Set(old)].filter(x => words.includes(x)) : []
-    first = -1; here = 0; drag = null; quiet(); $('theme').textContent = theme(); $('paper').textContent = `${W[level]} · © 2026 FABROQ LLC`; $('ink').setAttribute('viewBox', `0 0 ${n} ${n}`); $('grid').style.setProperty('--n', n)
+    first = -1; here = 0; drag = null; quiet(); $('theme').textContent = theme(); $('paper').textContent = `${W[level]} · © 2026 FABROQ LLC · loaitayem.github.io/large-print`; $('ink').setAttribute('viewBox', `0 0 ${n} ${n}`); $('grid').style.setProperty('--n', n)
     cells = []; $('rows').replaceChildren(...Array.from({ length: n }, (_, r) => { const row = document.createElement('div'); row.setAttribute('role', 'row'); for (let c = 0; c < n; c++) { const e = row.appendChild(document.createElement('div')); e.setAttribute('role', 'gridcell'); e.className = 'cell'; e.textContent = grid[r * n + c]; cells.push(e) } return row }))
     $('list').replaceChildren(...words.map(x => { const li = document.createElement('li'), b = li.appendChild(document.createElement('button')); b.type = 'button'; b.dataset.word = x; b.textContent = x; b.addEventListener('click', () => { if (found.includes(x)) { quiet(); tell(say('had', { word: x })); draw(); return bring([]) } help(x) }); return li }))
     list(); tell(solved() ? say('solved', { n: words.length }) : W.pick); draw(); save()
   }
   function test(a, b) {
     first = -1; const c = Logic.cells(n, a, b), s = c && c.map(i => grid[i]).join(''), w = c && words.find(x => (at[x].from === a && at[x].to === b) || (at[x].from === b && at[x].to === a))
-    if (!w) { sure = false; tell(W.miss) } else if (found.includes(w)) tell(say('had', { word: w })); else { quiet(); found.push(w); tell(solved() ? say('solved', { n: words.length }) : say('got', { word: w, n: words.length - found.length })); if (solved()) { save(); list() } }
+    if (!w) { sure = false; tell(W.miss) } else if (found.includes(w)) tell(say('had', { word: w })); else { quiet(); found.push(w); tell(solved() ? say('solved', { n: words.length }) : say('got', { word: w, n: words.length - found.length })); if (solved()) { save(); list(); Offer.done(games) } }
     draw(); save()
   }
   function press(i) { // one letter pressed, by a finger, a mouse or the keyboard
@@ -72,7 +72,7 @@
   // a screen reader presses a letter without a pointer: such a click has no detail count
   board.addEventListener('click', e => { const i = cells.indexOf(e.target); if (e.detail === 0 && i >= 0) press(i) })
   $('hint').addEventListener('click', () => { if (solved()) { tell(say('solved', { n: words.length })); return bring([]) } help(asked ? asked.word : words.find(x => !found.includes(x))) })
-  $('again').addEventListener('click', () => { if (!sure) { quiet(); sure = true; tell(W.sure); return draw() } found = []; first = -1; quiet(); tell(W.pick); draw(); save() })
+  $('again').addEventListener('click', () => { if (!sure) { quiet(); sure = true; tell(W.sure); return draw() } Offer.hide(); found = []; first = -1; quiet(); tell(W.pick); draw(); save() })
   $('print').addEventListener('click', () => window.print())
   LEVELS.forEach(l => $(l).addEventListener('click', () => open(l, number))); $('before').addEventListener('click', () => open(level, number - 1)); $('after').addEventListener('click', () => open(level, number + 1)); $('count').addEventListener('change', e => open(level, Number(e.target.value))); $('today').addEventListener('click', () => open(level, today))
   open(level, number)

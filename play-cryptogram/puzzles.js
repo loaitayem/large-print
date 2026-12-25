@@ -115,10 +115,10 @@ const PUZZLES = [
 {"theme": "American Landmarks", "text": "Old Faithful is in Yellowstone, the first national park.", "key": "GQKADPCBMZIVYLTEFNWXJRHUOS", "start": "LFHYP"},
 {"theme": "American Landmarks", "text": "The Colorado River runs through the Grand Canyon.", "key": "CAKOQGZMXNWVFHTEBSYPLUIRJD", "start": "RNYEG"},
 {"theme": "American Landmarks", "text": "The Golden Gate Bridge is painted International Orange.", "key": "KJPTFWMBUHDCOGLNRXYVQAZIES", "start": "EIGLP"},
-{"theme": "Old Sayings", "text": "A stitch in time saves nine.", "key": "ERVBUTHFJLSGDIPQKNXWACOMZY", "start": "IVAHS"},
+{"theme": "Old Sayings", "text": "You can't teach an old dog new tricks.", "key": "TWMOXYLNKSJUPGEVHFDRAZCBIQ", "start": "CTDER"},
 {"theme": "Old Sayings", "text": "When the cat's away, the mice will play.", "key": "TANODBJUYCRSIPMZFHVWQKGELX", "start": "EPATW"},
-{"theme": "Old Sayings", "text": "Birds of a feather flock together.", "key": "QYALCZRBHGDFKVNMJTWESXUOPI", "start": "FOLAB"},
-{"theme": "Old Sayings", "text": "A watched pot never boils.", "key": "QXJWTZUPGCDMVHISBOERYAKNFL", "start": "EWAOB"},
-{"theme": "Old Sayings", "text": "The early bird catches the worm.", "key": "IJTKVWHPRFLXGEUSDANBMYZOQC", "start": "HCYER"}
+{"theme": "Old Sayings", "text": "People who live in glass houses shouldn't throw stones.", "key": "OXSGNICRFVEQZWUJHTKAYDMLPB", "start": "SWUIN"},
+{"theme": "Old Sayings", "text": "Good fences make good neighbors.", "key": "MVTNWXPZOSJEADBRILHQGYUCFK", "start": "GSKBD"},
+{"theme": "Old Sayings", "text": "When it rains, it pours.", "key": "EABIQYUDGLFZXJCVKMHROWSNPT", "start": "RAINO"}
 ]
 if (typeof module !== 'undefined') module.exports = PUZZLES
