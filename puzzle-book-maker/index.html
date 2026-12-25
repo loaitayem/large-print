@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Puzzle Book Maker: Print Your Own Puzzle Book</title>
+<!-- (c) 2026 FABROQ LLC. Terms of use: https://loaitayem.github.io/fabroq-free-tools/terms/ -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+<meta name="description" content="Make and print your own puzzle book: word searches, crosswords, sudoku, cryptograms, word scrambles and mazes, with the answers at the back."><link rel="canonical" href="https://loaitayem.github.io/large-print/puzzle-book-maker/"><meta property="og:title" content="Free Puzzle Book Maker"><meta property="og:description" content="Make and print your own puzzle book: word searches, crosswords, sudoku, cryptograms, word scrambles and mazes, with the answers at the back."><meta property="og:url" content="https://loaitayem.github.io/large-print/puzzle-book-maker/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Puzzle Book Maker","description":"Make and print your own puzzle book: word searches, crosswords, sudoku, cryptograms, word scrambles and mazes, with the answers at the back.","url":"https://loaitayem.github.io/large-print/puzzle-book-maker/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"FABROQ LLC"}}</script>
+<style>
+:root{--ink:#1c2430;--soft:#5b6675;--line:#d5dbe3;--bg:#eef1f5;--card:#fff;--go:#0b5c8a}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+#app{display:grid;grid-template-columns:minmax(330px,430px) 1fr;min-height:100vh}
+#form{background:var(--card);border-right:1px solid var(--line);padding:22px;height:100vh;overflow:auto;position:sticky;top:0}
+h1{font-size:24px;margin:0 0 4px}#form p{margin:0 0 14px;color:var(--soft)}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}legend{font-weight:650;padding:0 8px 0 0}
+label{display:block;margin:10px 0 3px}a{color:var(--go)}#home{font-weight:650;text-decoration:none}input,select,textarea{width:100%;font:inherit;color:inherit;padding:8px 10px;border:1px solid #9aa5b3;border-radius:7px;background:#fff}
+textarea{min-height:140px;resize:vertical}.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.row.two{grid-template-columns:1fr 1fr}
+.check{display:flex;gap:9px;align-items:center}.check input{width:20px;height:20px}
+button{font:inherit;font-weight:650;padding:11px 16px;border-radius:8px;border:1px solid var(--go);background:var(--go);color:#fff;cursor:pointer}button.plain{background:#fff;color:var(--go)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #f2a516;outline-offset:2px}
+#bar{position:sticky;bottom:-22px;background:var(--card);margin:0 -22px -22px;padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px}
+#out{padding:22px;min-width:0}#state{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:18px}#state ul{margin:6px 0 0;padding-left:20px}
+#state .bad{color:#a31515}#foot{color:var(--soft);margin-top:18px;max-width:70ch}#books,#how{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:18px}#books p,#how p{margin:0}#books{margin:18px 0 0}#books a{display:inline-block;padding:6px 0;margin-right:18px;font-weight:650}
+#pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}.slot{position:relative;background:#fff;box-shadow:0 1px 5px #0003;overflow:hidden}
+.page{position:relative;background:#fff;color:#000;font-family:Arial,Helvetica,"Liberation Sans",sans-serif;transform-origin:0 0;overflow:hidden}
+.page .in{position:absolute}.page h2{margin:0;font-size:22pt;line-height:1.15;text-align:center;overflow-wrap:anywhere}#ruler{position:absolute;visibility:hidden;width:0;height:0}#measure{display:flow-root}.page .sub{text-align:center;margin:4pt 0 0}.page .no{position:absolute;text-align:center;font-size:12pt}
+.page svg{display:block;margin:0 auto}.fit{overflow:hidden;position:absolute;left:0;right:0}.words{column-gap:14pt;text-align:left}.words div{break-inside:avoid}
+.clues{display:grid;grid-template-columns:1fr 1fr;gap:0 18pt}.clues h3{margin:0 0 2pt;font-size:1.1em}.clues div div{padding-left:1.7em;text-indent:-1.7em;margin-bottom:.2em}
+.cell{position:absolute;text-align:center;overflow:hidden}.cell h4{overflow-wrap:anywhere;margin:0 0 4pt;font-size:11pt;line-height:1.2}
+.mix{display:grid;grid-template-columns:1fr 1fr;gap:0 24pt}.mix div{border-bottom:1pt solid #000;letter-spacing:.12em;padding-top:.75em}
+@media(max-width:820px){#app{display:block}#form{position:static;height:auto;border:0}#bar{bottom:0}}
+@media print{body{background:#fff}#form,#state,#foot,#books,#how,#ruler{display:none!important}#app,#pages,#out{display:block;padding:0;margin:0}.slot{box-shadow:none;break-after:page;break-inside:avoid;width:auto!important;height:auto!important;overflow:visible}.slot:last-child{break-after:auto}.page{transform:none!important}}
+</style><style id="paper"></style></head><body><div id="app">
+<form id="form" autocomplete="off"><p><a id="home" href="https://loaitayem.github.io/large-print/">Fabroq Large Print</a></p><h1>Puzzle Book Maker</h1><p>Type your words, make the puzzles and save a book ready to print. It is free. Nothing you type leaves this device. This browser remembers your words for your next visit.</p>
+<fieldset><legend>Your book</legend><label for="title">Title</label><input id="title" maxlength="90"><label for="sub">Line under the title</label><input id="sub" maxlength="120"><label for="author">Author</label><input id="author" maxlength="80"><label for="rights">Copyright line</label><input id="rights" maxlength="160">
+<div class="row two"><div><label for="paper-size">Page size</label><select id="paper-size"><option value="8.5x11">8.5 × 11 in</option><option value="8x10">8 × 10 in</option><option value="6x9">6 × 9 in</option><option value="8.27x11.69">A4</option></select></div><div><label for="edition">Edition number</label><input id="edition" type="number" min="1" max="99999"></div></div>
+<label class="check"><input type="checkbox" id="large">Large print</label></fieldset>
+<fieldset><legend>Word searches and scrambles</legend><label for="words">Type a pound sign (#) and a theme on one line. On the next line, type the words with commas between them.</label><textarea id="words" spellcheck="false"></textarea>
+<div class="row two"><div><label for="grid">Grid</label><select id="grid"><option>10</option><option>12</option><option>15</option><option>18</option><option>20</option></select></div><div><label for="level">Which way the words go</label><select id="level"><option value="easy">Across and down</option><option value="medium">Across, down and slanted</option><option value="hard">All 8 directions</option></select></div></div>
+<label class="check"><input type="checkbox" id="do-ws">Make a word search from each list</label><label class="check"><input type="checkbox" id="do-sc">Make a word scramble from each list</label></fieldset>
+<fieldset><legend>Crosswords</legend><label for="clues">Type a pound sign (#) and a theme on one line. Under the theme, type one answer, a colon and its clue on each line.</label><textarea id="clues" spellcheck="false"></textarea></fieldset>
+<fieldset><legend>Cryptograms</legend><label for="quotes">One sentence on each line. Use sentences you wrote or have permission to use.</label><textarea id="quotes" spellcheck="false"></textarea></fieldset>
+<fieldset><legend>Sudoku</legend><div class="row"><div><label for="su-Easy">Easy</label><input id="su-Easy" type="number" min="0" max="200"></div><div><label for="su-Medium">Medium</label><input id="su-Medium" type="number" min="0" max="200"></div><div><label for="su-Hard">Hard</label><input id="su-Hard" type="number" min="0" max="200"></div></div></fieldset>
+<fieldset><legend>Mazes</legend><div class="row"><div><label for="mz-12">Small</label><input id="mz-12" type="number" min="0" max="100"></div><div><label for="mz-20">Medium</label><input id="mz-20" type="number" min="0" max="100"></div><div><label for="mz-30">Large</label><input id="mz-30" type="number" min="0" max="100"></div></div></fieldset>
+<div id="bar"><button id="make" type="submit">Make the book</button><button id="save" type="button" class="plain" disabled>Save as PDF</button></div></form>
+<main id="out"><div id="state" role="status" aria-live="polite">Press “Make the book” to see your pages.</div><div id="how"><p>To keep the book, press “Save as PDF” and choose “Save as PDF” in the print window. If you see a date or a web address on the pages there, turn off “Headers and footers”.</p></div><div class="page" id="ruler" aria-hidden="true"><div id="measure"></div></div><div id="pages"></div><section id="books" aria-label="Books we made"><p>Would you like a book that is already made? Each of these has 50 large print puzzles with the answers, costs $4.99 and is yours to print at home.</p><a href="https://loaitayem.github.io/large-print/memory-lane-word-search/">Memory Lane Word Search</a> <a href="https://loaitayem.github.io/large-print/numsearch/">Number Search</a></section><div id="foot">© 2026 FABROQ LLC. You own the words you write and the books you make. You may sell your books if you have the right to use everything in them. FABROQ LLC owns the program. You need our written permission to copy, resell or share it, or to put it in another product. Nothing here takes away a right the law gives you. <a href="https://loaitayem.github.io/fabroq-free-tools/terms/">Terms of use</a></div></main></div>
+<script>// Puzzle engine: makes word searches, sudoku, crosswords, cryptograms, word scrambles and mazes. No network, no storage. Same words + same edition number = same puzzles.
+const Engine = (() => {
+  const rot = s => s.replace(/[A-Z]/g, c => String.fromCharCode((c.charCodeAt(0) - 52) % 26 + 65))
+  // Rude or unkind words that chance could spell. Kept in rot13 so nobody has to read them here. The maker's own words are never refused.
+  const RUDE = rot('SHPX FUVG PHAG OVGPU CVFF QVPX PBPX FYHG JUBER QNZA URYY SNTTBG AVTTRE XHAG GJNG PHZ CBEA ENCR NFF GVG FRK SNT XXX ANMV FCVP PBBA AVT TBBX XVXR PUVAX QLXR UBZB CNXV ARTEB WNC WRJ UBR CRR CBB PENC SNEG GHEQ NAHF NANY CRAVF INTVAN OBBO JNAX CHFFL FRZRA FCREZ AHQR UBEAL CEVPX NEFR ONFGNEQ DHRRE ERGNEQ QVR QRNQ QRNGU XVYY FHVPVQR PNAPRE').split(' ')
+  const rngOf = text => { let h = 2166136261; for (const c of String(text)) h = Math.imul(h ^ c.codePointAt(0), 16777619); return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+  const int = (r, n) => Math.floor(r() * n)
+  const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = int(r, i + 1); [a[i], a[j]] = [a[j], a[i]] } return a }
+  const FOLD = { 'Ø': 'O', 'Æ': 'AE', 'Œ': 'OE', 'Ł': 'L', 'Đ': 'D', 'Ð': 'D', 'Þ': 'TH', 'Ħ': 'H', 'ẞ': 'SS' }
+  const plain = s => s.replace(/[\ufb00-\ufb06]/g, c => c.normalize('NFKD')).replace(/[\u02bb-\u02bd]/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[ØÆŒŁĐÐÞĦẞ]/g, c => FOLD[c])
+  const letters = s => plain(s).replace(/[^A-Z]/g, '')
+  const unfit = w => /\p{N}/u.test(w) ? `“${w}” has a number in it, so it was left out. Write the number as a word.` : /\p{Alphabetic}/u.test(plain(w).replace(/[A-Z]/g, '')) ? `“${w}” has a letter from another alphabet, so it was left out.` : '' // nothing is dropped in silence: the list must show what the grid holds
+  const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  const DIRS = { easy: [[0, 1], [1, 0]], medium: [[0, 1], [1, 0], [1, 1], [-1, 1]], hard: [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]] }
+
+  // ---------- reading what the person typed ----------
+  const PARTS = /[,;\t|]|\s\/\s/, DOT = /^[-–—*]\s+|^[•●▪◦·]\s*/, NUMBER = /^[([]?\d{1,2}(?:\.?[)\]]|\.)(?!\d)\s*/, LETTER = /^[([]?(?:[a-z]|([a-z])\1|[ivx]{2,5})\.?[)\]]\s*/i, DASH = /\s[-–—]\s/
+  function unmark(text) { // takes "- ", "1. ", "a) ", "[a] " and "ii) " off the entries of a list; one such mark alone may be a name, as in "7. Up"
+    const all = text.split(/\n|[,;\t|]/).map(x => x.trim()), marks = [DOT, ...[NUMBER, LETTER].filter(m => all.filter(x => m.test(x)).length > 1)]
+    return s => { s = s.trim(); const m = marks.find(m => m.test(s)); return m ? s.replace(m, '').trim() : s }
+  }
+  // Where the theme ends when the words stand on the same line: at the colon, else at an open bracket, else at the first "=" or dash. A bracket that closes before the end of the line is no such sign, as in "Unit 2 (Plants): stem, root".
+  function onLine(own, split) {
+    const flat = own.replace(/\([^()]*\)(?=.)/g, x => 'x'.repeat(x.length)), stop = flat.search(PARTS), head = stop < 0 ? flat : flat.slice(0, stop + 1), colon = head.search(/:(?![\d/])/)
+    const open = head.indexOf('('), at = colon >= 0 && (open < 0 || colon < open) ? colon : open >= 0 ? open : Math.min(...[/=/, DASH].map(x => head.search(x)).filter(i => i >= 0)), w = split(own)
+    const tail = at < Infinity ? own.slice(at).replace(/^\s?(?:=>|[:=(–—-])/, '').trim() : '', rest = split(flat[at] === '(' ? tail.replace(/\)$/, '') : tail.replace(/^\(([^()]*)\)$/, '$1'))
+    const cut = s => s.slice(0, at).trimEnd().replace(/\s[-–—=]$/, ''), name = cut(own), seen = cut(flat) // "Birds - (robin, wren)": the dash goes too
+    const [theme, words, sure] = rest.length > 1 ? [name, rest, !/[=(]/.test(seen) && !DASH.test(seen) && (/[:(]/.test(flat[at]) || !/\S\s+\S/.test(name))] : [w[0], w.slice(1), !/\s/.test(w[0] || '')]
+    return words.length > 1 ? { theme, words, sure: sure && !/:(?![\d/])|=|[()]/.test(words[0].replace(/\([^()]*\)/g, '')) && !DASH.test(words[0]) } : null
+  }
+  // A letter that seems to mark a line and stays in the entry: "a. cat", "a.cat", "a - cat", but not "X-ray", "E.T.", "D'Arcy" or "a cat". "a cat, b dog" is told by the order of its letters.
+  const FIRST = /^[^\p{L}\p{N}]*(?:\p{L}|(\p{L})\1|[ivx]{2,5})(?=[^\p{L}\p{N}])(?:(?![-'’&+/ .]\p{L})[^\p{L}\p{N}]+\p{L}|\.\p{L}{2})/iu
+  const MARK = /^[^\p{L}\p{N}]*(\p{L}|(\p{L})\2|[ivx]{2,5})(?=[^\p{L}\p{N}])[^\p{L}\p{N}]+\p{L}/iu, ROMAN = 'i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi xvii xviii xix xx'.split(' ')
+  const inOrder = list => list.findIndex((w, i) => { const [a, b] = [w, list[i + 1] || ''].map(x => (x.match(MARK)?.[1] || '').toLowerCase()); return a && b && (ROMAN.includes(a) && ROMAN[ROMAN.indexOf(a) + 1] === b || a.length === b.length && b.charCodeAt(0) === a.charCodeAt(0) + 1 && !(a[1] && a[1] !== a[0])) })
+  const letterNote = w => `“${w}” has a letter by itself at the beginning. That letter is in the puzzle too. If the letters only mark the lines of your list, take them off.`
+  // The rule: a "# Theme" line starts a puzzle and every line under it is words. Only what does not follow the rule is guessed, and a guess that could be wrong is told.
+  function lists(text, notes = []) {
+    const item = unmark(text), split = s => s.split(PARTS).map(item).filter(Boolean)
+    const out = [], rows = text.split('\n').map(l => l.trim()).filter(Boolean), marked = rows.some(l => l[0] === '#'); let cur
+    const start = (theme, words = []) => { cur = { theme: theme.trim().replace(/^#+/, '').replace(/:$/, '').trim() || 'Puzzle', words }; out.push(cur) }
+    for (const [i, l] of rows.entries()) {
+      if (l[0] === '#') {
+        const many = onLine(l.replace(/^#+/, ''), split), bare = !rows[i + 1] || rows[i + 1][0] === '#'
+        if (many && bare) { start(many.theme, many.words); if (!many.sure) notes.push(`“${cur.theme}” was used as the theme and “${cur.words[0]}” as the first word of its list. If that is wrong, type the words on the line under the theme.`); continue }
+        start(l); if (many) notes.push(`The whole line “${cur.theme}” was used as the theme. If some of it should be puzzle words, type them on the next line.`)
+        continue
+      }
+      const at = marked ? -1 : l.search(/:(?![\d/])/), rest = at > 0 ? split(l.slice(at + 1)) : [] // nobody typed a "#": "Birds: robin, sparrow" or "Birds:" is a theme
+      if (at > 0 && (rest.length > 1 && !/[,;\t|]/.test(l.slice(0, at)) || at === l.length - 1)) { start(l.slice(0, at), rest); if (rest.length) notes.push(`You put a colon after “${cur.theme}” in your word list, so “${cur.theme}” was used as the theme of that puzzle. If it is a puzzle word, change the colon to a comma.`); continue }
+      if (!cur) start('')
+      for (const w of split(l)) { cur.words.push(w); if (/^[^:]+:\s+\S/.test(w)) notes.push(`“${w}” is one item in your word list. To start a new puzzle with it, type a pound sign (#) in front of it.`) }
+    }
+    for (const x of out) { const k = inOrder(x.words); if (k >= 0) notes.push(`Word list “${x.theme}”: ${letterNote(x.words[k])}`) }
+    for (const x of out) if (!x.words.length) notes.push(`The word list “${x.theme}” is empty, so it was left out. Type the words on the line under the theme, with commas between them.`)
+    return out.filter(x => x.words.length)
+  }
+  function clues(text) { // "# Theme" lines, then "ANSWER: clue" lines
+    const item = unmark(text), out = [], notes = []; let cur
+    for (const raw of text.split('\n')) {
+      const l = item(raw); if (!l) continue
+      if (l[0] === '#') { cur = { theme: l.slice(1).trim() || 'Crossword', pairs: [], lines: 0 }; out.push(cur); continue }
+      if (!cur) { cur = { theme: 'Crossword', pairs: [], lines: 0 }; out.push(cur) }
+      cur.lines++
+      const k = l.indexOf(':'); if (k < 1 || !l.slice(k + 1).trim()) { notes.push(`Crossword “${cur.theme}”: “${l}” has no clue after a colon, so it was left out.`); continue }
+      cur.pairs.push([l.slice(0, k).trim(), l.slice(k + 1).trim()])
+    }
+    for (const x of out) { const own = x.pairs.map(k => k[0]), a = own.find(k => FIRST.test(k)) || own[inOrder(own)]; if (a) notes.push(`Crossword “${x.theme}”: ${letterNote(a)}`) }
+    for (const x of out) if (!x.lines) notes.push(`The crossword list “${x.theme}” is empty, so it was left out. Type each answer, a colon and its clue on its own line under the theme.`)
+    return { sets: out.filter(x => x.pairs.length), notes }
+  }
+
+  // ---------- word search ----------
+  function hits(grid, word) {
+    const N = grid.length, out = []
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c] === word[0]) for (const [a, b] of DIRS.hard) {
+      const R = r + a * (word.length - 1), C = c + b * (word.length - 1); if (R < 0 || C < 0 || R >= N || C >= N) continue
+      let i = 1; while (i < word.length && grid[r + a * i][c + b * i] === word[i]) i++
+      if (i === word.length) out.push(Array.from(word, (_, j) => (r + a * j) * N + c + b * j))
+    }
+    return out
+  }
+  function wordSearch({ theme, words, size = 15, level = 'hard', seed }) {
+    const notes = [], seen = new Map()
+    for (const w of words) {
+      const k = letters(w), no = unfit(w)
+      if (no) notes.push(`Word search “${theme}”: ${no}`)
+      else if (k.length < 3) notes.push(`Word search “${theme}”: “${w}” has fewer than 3 letters, so it was left out.`)
+      else if (k.length > size) notes.push(`Word search “${theme}”: “${w}” is longer than the ${size}-by-${size} grid, so it was left out.${/\s/.test(w.trim()) ? ' If that word is really several words, put commas between them.' : ''}`)
+      else if (seen.has(k)) notes.push(`Word search “${theme}”: “${w}” is in the list twice, so it is used once.`)
+      else seen.set(k, w)
+    }
+    for (const k of [...seen.keys()]) { const back = [...k].reverse().join(''), big = [...seen.keys()].find(o => o !== k && (o.includes(k) || o.includes(back))); if (big) { notes.push(`Word search “${theme}”: “${seen.get(k)}” also sits inside “${seen.get(big)}”, so it was left out.`); seen.delete(k) } }
+    const keys = [...seen.keys()]; if (!keys.length) return { notes }
+    const room = Math.floor(size * size * .9); let total = keys.reduce((a, k) => a + k.length, 0)
+    while (total > room && keys.length > 1) { const k = keys.pop(); total -= k.length; notes.push(`Word search “${theme}”: no room for “${seen.get(k)}” in a ${size} by ${size} grid.`) }
+    const fewer = () => { for (let i = Math.ceil(keys.length / 25); i; i--) notes.push(`Word search “${theme}”: no room for “${seen.get(keys.pop())}” in a ${size} by ${size} grid.`) }
+    for (let round = 0; keys.length; round++, fewer()) { // a long list costs more for each try, so it gets fewer of them and shrinks faster
+    const most = round ? Math.min(40, Math.ceil(1200 / keys.length)) : Math.min(150, Math.ceil(6000 / keys.length))
+    const order = [...keys].sort((a, b) => b.length - a.length || (a < b ? -1 : 1))
+    for (let t = 0; t < most; t++) {
+      const r = rngOf(`ws|${seed}|${theme}|${t}`), g = Array.from({ length: size }, () => Array(size).fill('')), at = {}, dirs = shuffle([...DIRS[level]], r); let ok = true
+      for (const [n, w] of order.entries()) {
+        let best = null
+        for (let k = 0; k < dirs.length && !best; k++) { // the turn's own direction first, the next ones only when it has no place
+          const [a, b] = dirs[(n + k) % dirs.length]
+          for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+            const Y = y + a * (w.length - 1), X = x + b * (w.length - 1); if (Y < 0 || X < 0 || Y >= size || X >= size) continue
+            let over = 0, i = 0
+            for (; i < w.length; i++) { const v = g[y + a * i][x + b * i]; if (v && v !== w[i]) break; if (v) over++ }
+            if (i < w.length || over === w.length) continue
+            const s = Math.min(over, 2) + r(); if (!best || s > best.s) best = { s, y, x, a, b }
+          }
+        }
+        if (!best) { ok = false; break }
+        at[w] = Array.from(w, (ch, i) => { g[best.y + best.a * i][best.x + best.b * i] = ch; return [best.y + best.a * i, best.x + best.b * i] })
+      }
+      if (!ok) continue
+      const free = new Set(), own = Object.values(at).map(p => new Set(p.map(([y, x]) => y * size + x)))
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!g[y][x]) { free.add(y * size + x); g[y][x] = AZ[int(r, 26)] }
+      let clean = false
+      for (let pass = 0; pass < 120 && !clean && ok; pass++) {
+        clean = true
+        const spoil = cells => { const f = cells.filter(c => free.has(c)); if (!f.length) { ok = false; return } const c = f[int(r, f.length)]; g[Math.floor(c / size)][c % size] = AZ[int(r, 26)]; clean = false }
+        for (const w of RUDE) for (const h of hits(g, w)) if (ok && !own.some(o => h.every(c => o.has(c)))) spoil(h)
+        for (const w of keys) { const mine = at[w].map(([y, x]) => y * size + x).sort((a, b) => a - b).join(); for (const h of hits(g, w)) if (ok && [...h].sort((a, b) => a - b).join() !== mine) spoil(h) }
+      }
+      if (clean && ok) return { kind: 'ws', theme, size, grid: g.map(x => x.join('')), words: keys.map(k => [k, seen.get(k)]), at, notes }
+    } }
+    notes.push(`Word search “${theme}” could not be made. Use a bigger grid or fewer words.`); return { notes }
+  }
+
+  // ---------- sudoku ----------
+  const ROWS = [...Array(9)].map((_, r) => [...Array(9)].map((_, c) => r * 9 + c)), COLS = ROWS.map((_, c) => ROWS.map(r => r[c]))
+  const BOX = [...Array(9)].map((_, b) => [...Array(9)].map((_, i) => (Math.floor(b / 3) * 3 + Math.floor(i / 3)) * 9 + b % 3 * 3 + i % 3))
+  const UNITS = [...ROWS, ...COLS, ...BOX], PEERS = [...Array(81)].map((_, i) => [...new Set(UNITS.filter(u => u.includes(i)).flat())].filter(p => p !== i))
+  const bits = [...Array(512)].map((_, m) => { let n = 0; for (; m; m &= m - 1) n++; return n })
+  function count(grid) { // stops at 2 solutions
+    const u = Array(27).fill(0), e = []
+    for (let i = 0; i < 81; i++) { const r = Math.floor(i / 9), c = 9 + i % 9, b = 18 + Math.floor(r / 3) * 3 + Math.floor((c - 9) / 3); if (!grid[i]) { e.push([r, c, b]); continue } const m = 1 << grid[i] - 1; if ((u[r] | u[c] | u[b]) & m) return 0; u[r] |= m; u[c] |= m; u[b] |= m }
+    const go = n => {
+      if (!n) return 1
+      let best = 10, k = 0
+      for (let j = 0; j < n; j++) { const [r, c, b] = e[j], f = 9 - bits[u[r] | u[c] | u[b]]; if (f < best) { best = f; k = j; if (f < 2) break } }
+      if (!best) return 0
+      const it = e[k], [r, c, b] = it; e[k] = e[n - 1]; e[n - 1] = it; let free = 511 & ~(u[r] | u[c] | u[b]), total = 0
+      while (free && total < 2) { const m = free & -free; free ^= m; u[r] |= m; u[c] |= m; u[b] |= m; total += go(n - 1); u[r] ^= m; u[c] ^= m; u[b] ^= m }
+      e[n - 1] = e[k]; e[k] = it; return total
+    }
+    return go(e.length)
+  }
+  function logic(grid) { // 'singles', 'harder' (needs locked candidates or pairs), or null: these steps do not finish it
+    const cand = Array(81).fill(511), g = Array(81).fill(0); let hard = false
+    const place = (i, m) => { g[i] = m; cand[i] = 0; for (const p of PEERS[i]) cand[p] &= ~m }
+    grid.forEach((v, i) => v && place(i, 1 << v - 1))
+    while (g.includes(0)) {
+      let moved = false
+      for (let i = 0; i < 81; i++) if (!g[i] && bits[cand[i]] === 1) { place(i, cand[i]); moved = true }
+      for (const u of UNITS) for (let d = 0; d < 9; d++) { const s = u.filter(i => cand[i] >> d & 1); if (s.length === 1) { place(s[0], 1 << d); moved = true } }
+      if (moved) continue
+      const before = cand.join()
+      for (const u of UNITS) {
+        for (let d = 0; d < 9; d++) { const s = u.filter(i => cand[i] >> d & 1); if (s.length === 2 || s.length === 3) for (const v of UNITS) if (v !== u && s.every(i => v.includes(i))) for (const i of v) if (!s.includes(i)) cand[i] &= ~(1 << d) }
+        const two = u.filter(i => bits[cand[i]] === 2)
+        for (const a of two) for (const b of two) if (a < b && cand[a] === cand[b] && bits[cand[a]] === 2) for (const i of u) if (i !== a && i !== b) cand[i] &= ~cand[a]
+        for (let d = 0; d < 9; d++) for (let e = d + 1; e < 9; e++) { const s = u.filter(i => cand[i] >> d & 1), t = u.filter(i => cand[i] >> e & 1); if (s.length === 2 && s.join() === t.join()) for (const i of s) cand[i] &= 1 << d | 1 << e }
+      }
+      if (cand.join() === before) return null
+      hard = true
+    }
+    return hard ? 'harder' : 'singles'
+  }
+  const LEVELS = { Easy: [39, 'singles'], Medium: [31, 'singles'], Hard: [27, 'harder'] }
+  function sudoku({ level, seed, n }) {
+    const r = rngOf(`su|${seed}|${level}|${n}`), [givens, want] = LEVELS[level]
+    for (;;) {
+      const s = Array(81).fill(0)
+      const fill = i => { if (i === 81) return true; for (const d of shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => !PEERS[i].some(p => s[p] === d)), r)) { s[i] = d; if (fill(i + 1)) return true } s[i] = 0; return false }
+      fill(0); const g = [...s]; let left = 81
+      for (const i of shuffle([...Array(81).keys()], r)) { if (left <= givens) break; const k = g[i]; g[i] = 0; if (count(g) === 1) left--; else g[i] = k }
+      if (left <= givens + 1 && logic(g) === want) return { kind: 'su', level, puzzle: g.join(''), answer: s.join('') }
+    }
+  }
+
+  // ---------- crossword ----------
+  function crossword({ theme, pairs, size = 15, seed, tries = 250 }) {
+    const notes = [], clue = new Map()
+    for (const [a, q] of pairs) {
+      const k = letters(a), no = unfit(a)
+      if (no) notes.push(`Crossword “${theme}”: ${no}`)
+      else if (k.length < 2 || k.length > size) notes.push(`Crossword “${theme}”: “${a}” needs 2 to ${size} letters, so it was left out.`)
+      else if (clue.has(k)) notes.push(`Crossword “${theme}”: “${a}” is there twice, so it is used once.`)
+      else { if (letters(q).includes(k) && k.length > 3) notes.push(`Crossword “${theme}”: the clue for “${a}” gives the answer away.`); clue.set(k, q) }
+    }
+    if (clue.size < 2) { notes.push(`Crossword “${theme}” needs at least 2 answers.`); return { notes } }
+    const key = (r, c) => r * 100 + c + 5050
+    const attempt = rng => {
+      const todo = [...clue.keys()].map(w => [w, -w.length + rng() * 4]).sort((a, b) => a[1] - b[1]).map(x => x[0]), g = new Map(), at = {}
+      const put = (w, r, c, d) => { [...w].forEach((ch, i) => g.set(d ? key(r, c + i) : key(r + i, c), ch)); at[w] = [r, c, d] }
+      const first = todo.shift(), d0 = rng() < .5; put(first, 0, 0, d0); let box = d0 ? [0, 0, 0, first.length - 1] : [0, 0, first.length - 1, 0], cross = 0, skipped = 0
+      while (todo.length && skipped <= todo.length) {
+        const w = todo.shift(); let best = null
+        for (const [p, ch] of g) for (let i = 0; i < w.length; i++) if (w[i] === ch) for (const d of [true, false]) {
+          const c = ((p - 5050) % 100 + 150) % 100 - 50, r = (p - 5050 - c) / 100, dr = d ? 0 : 1, dc = d ? 1 : 0, r0 = r - dr * i, c0 = c - dc * i, r1 = r0 + dr * (w.length - 1), c1 = c0 + dc * (w.length - 1)
+          const b = [Math.min(box[0], r0), Math.min(box[1], c0), Math.max(box[2], r1), Math.max(box[3], c1)], h = b[2] - b[0] + 1, wd = b[3] - b[1] + 1
+          if (h > size || wd > size || g.has(key(r0 - dr, c0 - dc)) || g.has(key(r1 + dr, c1 + dc))) continue
+          let x = 0, j = 0
+          for (; j < w.length; j++) { const y = r0 + dr * j, z = c0 + dc * j, v = g.get(key(y, z)); if (v === undefined) { if (g.has(key(y + dc, z + dr)) || g.has(key(y - dc, z - dr))) break } else if (v !== w[j] || j && g.has(key(y - dr, z - dc))) break; else x++ } // two filled squares in a row belong to a word that runs the same way: RAINBOW must not be written over RAIN
+          if (j < w.length || !x || x === w.length) continue
+          const s = x * 30 - h * wd * .25 - Math.abs(h - wd) + rng() * 6; if (!best || s > best.s) best = { s, x, r0, c0, d, b }
+        }
+        if (!best) { todo.push(w); skipped++; continue }
+        skipped = 0; put(w, best.r0, best.c0, best.d); box = best.b; cross += best.x
+      }
+      const h = box[2] - box[0] + 1, wd = box[3] - box[1] + 1
+      return { score: cross * 12 - h * wd * .3 - Math.abs(h - wd) * 2 - todo.length * 1000, box, g, at, left: todo }
+    }
+    let best = null; const rng = rngOf(`cw|${seed}|${theme}`)
+    const most = Math.max(tries, Math.min(tries * 12, Math.round(tries * 144 / clue.size))) // a long list costs more for each try
+    for (let k = 0; k < tries || best.left.length && k < most; k++) { // looks longer while an answer is still left out
+      const a = attempt(rng); if (!best || a.score > best.score) best = a }
+    for (const w of best.left) notes.push(`Crossword “${theme}”: “${w}” could not be joined to the others, so it was left out.`)
+    const { box, g, at } = best, rows = []
+    for (let r = box[0]; r <= box[2]; r++) { let s = ''; for (let c = box[1]; c <= box[3]; c++) s += g.get(key(r, c)) || '.'; rows.push(s) }
+    if (Object.keys(at).length < 2) { notes.push(`Crossword “${theme}”: no two answers share a letter.`); return { notes } }
+    const list = Object.entries(at).map(([w, [r, c, d]]) => ({ w, r: r - box[0], c: c - box[1], d })).sort((a, b) => a.r - b.r || a.c - b.c), num = {}, across = [], down = []; let n = 0
+    for (const { w, r, c, d } of list) { const k = `${r},${c}`; if (!num[k]) num[k] = ++n; (d ? across : down).push([num[k], w, clue.get(w)]) }
+    return { kind: 'cw', theme, rows, num, across, down, notes }
+  }
+
+  // ---------- cryptogram, scramble, maze ----------
+  const rude = s => { const b = [...s].reverse().join(''); return RUDE.some(w => s.includes(w) || b.includes(w)) }
+  function cryptogram({ text, seed, n }) {
+    const T = plain(text), used = [...new Set(T.replace(/[^A-Z]/g, ''))]
+    if (used.length < 5) return { notes: [`Cryptogram “${text}” has fewer than 5 different letters, so it was left out.`] }
+    const r = rngOf(`cr|${seed}|${n}|${T}`); let map, code
+    for (let t = 0; t < 5000; t++) { const k = shuffle([...AZ], r); map = Object.fromEntries([...AZ].map((c, i) => [c, k[i]])); code = [...T].map(c => map[c] || c).join(''); if ([...AZ].every(c => map[c] !== c) && (t > 4000 || !code.split(/[^A-Z]+/).some(rude))) break; map = null }
+    if (!map) return { notes: [`Cryptogram “${text}” could not be made.`] }
+    const times = c => T.split(c).length - 1, order = used.sort((a, b) => times(b) - times(a) || (a < b ? -1 : 1))
+    return { kind: 'cr', text: T, code, hints: [order[1], ...shuffle(order.slice(2), r).slice(0, 2)].sort() }
+  }
+  function scramble({ theme, words, seed }) {
+    const r = rngOf(`sc|${seed}|${theme}`), notes = [], items = [], seen = new Set()
+    for (const w of words) {
+      const k = letters(w), no = unfit(w); if (no) { notes.push(`Scramble “${theme}”: ${no}`); continue } if (seen.has(k)) continue; seen.add(k)
+      if (k.length > 24) { notes.push(`Scramble “${theme}”: “${w}” has more than 24 letters, so it was left out.${/\s/.test(w.trim()) ? ' If that word is really several words, put commas between them.' : ''}`); continue }
+      if (k.length < 4 || new Set(k).size < 3) { notes.push(`Scramble “${theme}”: “${w}” is too short to mix, so it was left out.`); continue }
+      let s = '', t = 0; do s = shuffle([...k], r).join(''); while (t++ < 3000 && (s === k || t < 2500 && (rude(s) || s.slice(0, 2) === k.slice(0, 2) || [...s].filter((c, i) => c === k[i]).length > k.length / 4)))
+      if (s !== k) items.push([s, k])
+    }
+    return items.length ? { kind: 'sc', theme, items, notes } : { notes }
+  }
+  function maze({ cols, shape = 1.1, seed, n }) {
+    const rows = Math.round(cols * shape), r = rngOf(`mz|${seed}|${cols}|${n}`); let best = null
+    for (let t = 0; t < 30; t++) {
+      const near = Array.from({ length: rows * cols }, () => []), seen = new Uint8Array(rows * cols), stack = [0], open = []; seen[0] = 1
+      while (stack.length) {
+        const p = stack[stack.length - 1], y = Math.floor(p / cols), x = p % cols, go = []
+        if (x + 1 < cols && !seen[p + 1]) go.push(p + 1); if (y + 1 < rows && !seen[p + cols]) go.push(p + cols); if (x && !seen[p - 1]) go.push(p - 1); if (y && !seen[p - cols]) go.push(p - cols)
+        if (!go.length) { stack.pop(); continue }
+        const q = go[int(r, go.length)]; seen[q] = 1; near[p].push(q); near[q].push(p); open.push([Math.min(p, q), Math.max(p, q)]); stack.push(q)
+      }
+      const a = int(r, cols), b = (rows - 1) * cols + int(r, cols), prev = new Map([[a, -1]]), todo = [a]
+      for (const p of todo) for (const q of near[p]) if (!prev.has(q)) { prev.set(q, p); todo.push(q) }
+      const path = []; for (let p = b; p !== -1; p = prev.get(p)) path.push(p)
+      const s = -Math.abs(path.length - rows * cols * .3); if (!best || s > best.s) best = { s, m: { kind: 'mz', rows, cols, start: a, finish: b, open: open.sort((x, y) => x[0] - y[0] || x[1] - y[1]), path: path.reverse() } }
+    }
+    return best.m
+  }
+  return { lists, clues, letters, wordSearch, sudoku, crossword, cryptogram, scramble, maze, RUDE }
+})()
+
+</script><script>// Checks every finished puzzle again, the way a solver would. It shares no code with engine.js on purpose. Returns [] when the puzzle is right, or a list of what is wrong.
+const Checker = (() => {
+  const steps = []; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) if (a || b) steps.push([a, b])
+  const ws = (p, RUDE) => {
+    const bad = [], N = p.grid.length, at = (y, x) => p.grid[y] ? p.grid[y][x] : undefined
+    if (p.grid.some(r => r.length !== N || /[^A-Z]/.test(r))) bad.push('the grid is not square or has an empty square')
+    const find = w => { const out = new Set(); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) for (const [a, b] of steps) { let k = 0; while (k < w.length && at(y + a * k, x + b * k) === w[k]) k++; if (k === w.length) out.add([...w].map((_, i) => `${y + a * i}/${x + b * i}`).sort().join(' ')) } return out }
+    const say = t => [...t.replace(/\p{S}|\p{Lm}/gu, '').toLowerCase().normalize('NFKD')].filter(c => /[\p{L}\p{N}]/u.test(c)).map(c => ({ ø: 'o', æ: 'ae', œ: 'oe', ł: 'l', đ: 'd', ð: 'd', þ: 'th', ħ: 'h', ß: 'ss', ı: 'i' }[c] || c)).join('').toUpperCase()
+    for (const [w, shown] of p.words) if (say(shown) !== w) bad.push(`the list says ${shown}, the grid holds ${w}`)
+    for (const [w] of p.words) { const f = find(w), key = p.at[w].map(([y, x]) => `${y}/${x}`).sort().join(' '); if (f.size !== 1) bad.push(`${w} is in the grid ${f.size} times`); else if (!f.has(key)) bad.push(`${w}: the answer page marks other squares`) }
+    const own = p.words.map(([w]) => new Set(p.at[w].map(([y, x]) => `${y}/${x}`)))
+    for (const w of RUDE) for (const h of find(w)) if (!own.some(o => h.split(' ').every(c => o.has(c)))) bad.push('chance spelled a rude word')
+    return bad
+  }
+  const su = p => {
+    const found = [], g = [...p.puzzle].map(Number)
+    if (g.length !== 81 || [...p.puzzle].some((d, i) => d !== '0' && d !== p.answer[i])) return ['the answer does not fit the puzzle']
+    const can = i => { const s = new Set(); const r = i / 9 | 0, c = i % 9; for (let k = 0; k < 81; k++) { const y = k / 9 | 0, x = k % 9; if (k !== i && g[k] && (y === r || x === c || (y / 3 | 0) === (r / 3 | 0) && (x / 3 | 0) === (c / 3 | 0))) s.add(g[k]) } return [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => !s.has(d)) }
+    if (g.some((d, i) => d && !can(i).includes(d))) return ['two equal numbers see each other']
+    const solve = () => { let best = null; for (let i = 0; i < 81; i++) if (!g[i]) { const c = can(i); if (!best || c.length < best[1].length) best = [i, c]; if (c.length < 2) break } if (!best) { found.push(g.join('')); return } for (const d of best[1]) { g[best[0]] = d; solve(); g[best[0]] = 0; if (found.length > 1) return } }
+    solve(); return found.length !== 1 ? [`it has ${found.length ? 'more than one answer' : 'no answer'}`] : found[0] !== p.answer ? ['the answer page is wrong'] : []
+  }
+  const cw = p => {
+    const bad = [], R = p.rows, on = (r, c) => R[r] && R[r][c] && R[r][c] !== '.', want = [[], []]; let n = 0
+    R.forEach((row, r) => [...row].forEach((_, c) => {
+      if (!on(r, c)) return
+      let got = 0; [[0, 1], [1, 0]].forEach(([a, b], k) => { if (on(r - a, c - b) || !on(r + a, c + b)) return; if (!got) got = ++n; let w = ''; for (let i = 0; on(r + a * i, c + b * i); i++) w += R[r + a * i][c + b * i]; want[k].push(`${got} ${w}`) })
+      if ((p.num[`${r},${c}`] || 0) !== got) bad.push(`the number in row ${r + 1}, column ${c + 1} is wrong`)
+    }))
+    ;[p.across, p.down].forEach((l, k) => { if (l.map(x => `${x[0]} ${x[1]}`).sort().join() !== want[k].sort().join()) bad.push(`the ${k ? 'down' : 'across'} clues do not match the grid`); if (l.some(x => !x[2])) bad.push('a clue is missing') })
+    const cells = R.flatMap((row, r) => [...row].map((_, c) => [r, c]).filter(([r, c]) => on(r, c))), seen = new Set(), todo = [cells[0]]
+    while (todo.length) { const [r, c] = todo.pop(), k = `${r},${c}`; if (!on(r, c) || seen.has(k)) continue; seen.add(k); todo.push([r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]) }
+    if (seen.size !== cells.length) bad.push('the grid is in two pieces'); return bad
+  }
+  const cr = p => {
+    const m = {}, back = {}; if (p.text.length !== p.code.length) return ['the code has another length than the text']
+    for (let i = 0; i < p.text.length; i++) { const a = p.text[i], b = p.code[i]; if (!/[A-Z]/.test(a)) { if (a !== b) return ['a space or mark moved']; continue } if (a === b) return [`${a} stands for itself`]; if ((m[a] ??= b) !== b || (back[b] ??= a) !== a) return ['one letter has two codes'] }
+    return p.hints.every(h => m[h]) && new Set(p.hints).size === p.hints.length ? [] : ['a hint letter is not in the text']
+  }
+  const sc = p => p.items.filter(([a, b]) => a === b || [...a].sort().join('') !== [...b].sort().join('')).map(x => `${x[1]} is not mixed right`)
+  const mz = p => {
+    const bad = [], n = p.rows * p.cols, near = Array.from({ length: n }, () => new Set())
+    for (const [a, b] of p.open) { if (b - a !== p.cols && !(b - a === 1 && b % p.cols)) bad.push('an opening joins squares that do not touch'); near[a].add(b); near[b].add(a) }
+    const seen = new Set(), todo = [p.start]; while (todo.length) { const x = todo.pop(); if (!seen.has(x)) { seen.add(x); todo.push(...near[x]) } }
+    if (seen.size !== n) bad.push('part of the maze is closed off'); if (p.open.length !== n - 1) bad.push('there is more than one route')
+    if (p.path[0] !== p.start || p.path.at(-1) !== p.finish || p.start >= p.cols || p.finish < n - p.cols || p.path.some((x, i) => i && !near[p.path[i - 1]].has(x)) || new Set(p.path).size !== p.path.length) bad.push('the route on the answer page is wrong'); return bad
+  }
+  const all = { ws, su, cw, cr, sc, mz }
+  return { check: (p, RUDE) => all[p.kind](p, RUDE) }
+})()
+
+</script><script>const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+const START = { title: 'My First Puzzle Book', sub: 'Word searches, crosswords, sudoku and more', author: '', rights: '', 'paper-size': '8.5x11', edition: 1, large: true, grid: '15', level: 'hard', 'do-ws': true, 'do-sc': true,
+  words: '# In the Kitchen\napron, whisk, ladle, skillet, spatula, colander, grater, peeler, kettle, toaster, blender, tongs\n\n# In the Garden\ntrowel, compost, mulch, trellis, rake, shovel, hose, sprinkler, planter, petals, seeds, gloves',
+  clues: '# Around the House\nLAMP: It lights the corner by the chair\nCARPET: Soft floor cover\nWINDOW: Glass you look through\nSTAIRS: Steps between two floors\nPILLOW: It holds your head at night\nMIRROR: It shows your own face\nCLOCK: It tells you the hour\nDOOR: You knock on it\nCURTAIN: Cloth that keeps out the morning sun\nSOFA: Seat for three',
+  quotes: 'A quiet morning and a sharp pencil are all you need.\nThe best puzzle is the one you finish with a friend.', 'su-Easy': 2, 'su-Medium': 1, 'su-Hard': 1, 'mz-12': 1, 'mz-20': 1, 'mz-30': 0 }
+const FIELDS = Object.keys(START), KEY = 'puzzle-book-maker'
+const read = () => Object.fromEntries(FIELDS.map(f => [f, $(f).type === 'checkbox' ? $(f).checked : $(f).value]))
+const show = v => FIELDS.forEach(f => { if (v[f] === undefined) return; if ($(f).type === 'checkbox') $(f).checked = !!v[f]; else $(f).value = v[f] })
+show(START); try { show(JSON.parse(localStorage.getItem(KEY)) || {}) } catch { }
+const num = (id, max) => Math.max(0, Math.min(max, Math.floor(+$(id).value || 0)))
+const NAME = { ws: 'Word Search', su: 'Sudoku', cw: 'Crossword', cr: 'Cryptogram', sc: 'Word Scramble', mz: 'Maze' }
+
+// ---------- drawing ----------
+const text = (x, y, s, size, more = '') => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dy=".36em" ${more}>${esc(s)}</text>`
+function drawWS(p, w, key) {
+  const N = p.size, c = w / N; let s = ''
+  if (key) for (const k in p.at) { const a = p.at[k][0], b = p.at[k].at(-1); const X = (a[1] + .5) * c, Y = (a[0] + .5) * c, L = Math.hypot(b[1] - a[1], b[0] - a[0]) * c, d = c * .82; s += `<rect x="${X - d / 2}" y="${Y - d / 2}" width="${L + d}" height="${d}" rx="${d / 2}" transform="rotate(${Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI} ${X} ${Y})" fill="#000" fill-opacity=".07" stroke="#000" stroke-width=".7"/>` }
+  p.grid.forEach((row, y) => [...row].forEach((ch, x) => { s += text((x + .5) * c, (y + .5) * c, ch, c * (key ? .7 : .66)) }))
+  return `<svg width="${w}pt" height="${w}pt" viewBox="-1 -1 ${w + 2} ${w + 2}">${s}<rect width="${w}" height="${w}" fill="none" stroke="#000" stroke-width="${key ? .6 : 1.2}"/></svg>`
+}
+function drawSU(p, w, key) {
+  const c = w / 9; let s = ''
+  for (let i = 0; i < 81; i++) { const d = key ? p.answer[i] : p.puzzle[i]; if (d !== '0') s += text((i % 9 + .5) * c, ((i / 9 | 0) + .5) * c, d, c * .62, key && p.puzzle[i] !== '0' ? 'font-weight="bold"' : '') }
+  for (let i = 0; i <= 9; i++) { const t = i % 3 ? .5 : key ? 1.2 : 2.2; s += `<path d="M${i * c} 0V${w}M0 ${i * c}H${w}" stroke="#000" stroke-width="${t}" stroke-linecap="square"/>` }
+  return `<svg width="${w + 3}pt" height="${w + 3}pt" viewBox="-1.5 -1.5 ${w + 3} ${w + 3}">${s}</svg>`
+}
+function drawCW(p, w, h, key) {
+  const R = p.rows.length, C = p.rows[0].length, c = Math.min(w / C, h / R, 36); let s = ''
+  p.rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '.') return; s += `<rect x="${x * c}" y="${y * c}" width="${c}" height="${c}" fill="#fff" stroke="#000" stroke-width="${key ? .5 : .9}"/>`; const n = p.num[`${y},${x}`]; if (key) s += text((x + .5) * c, (y + .5) * c, ch, c * .66); else if (n) s += `<text x="${(x + .07) * c}" y="${(y + .36) * c}" font-size="${Math.max(7, c * .32)}">${n}</text>` }))
+  return `<svg width="${C * c + 2}pt" height="${R * c + 2}pt" viewBox="-1 -1 ${C * c + 2} ${R * c + 2}">${s}</svg>`
+}
+function drawMZ(p, w, h, key) {
+  const c = Math.min(w / p.cols, h / p.rows), open = new Set(p.open.map(o => o.join())), W = p.cols * c, H = p.rows * c, at = i => `${(i % p.cols + .5) * c} ${((i / p.cols | 0) + .5) * c}`; let d = ''
+  for (let i = 0; i < p.rows * p.cols; i++) {
+    const x = i % p.cols, y = i / p.cols | 0
+    if (x + 1 < p.cols && !open.has([i, i + 1].join())) d += `M${(x + 1) * c} ${y * c}v${c}`; if (y + 1 < p.rows && !open.has([i, i + p.cols].join())) d += `M${x * c} ${(y + 1) * c}h${c}`
+    if (!y && i !== p.start) d += `M${x * c} 0h${c}`; if (y === p.rows - 1 && i !== p.finish) d += `M${x * c} ${H}h${c}`
+  }
+  d += `M0 0V${H}M${W} 0V${H}`; const a = (p.start + .5) * c, b = (p.finish % p.cols + .5) * c
+  return `<svg width="${W + 4}pt" height="${H + 32}pt" viewBox="-2 -16 ${W + 4} ${H + 32}">${key ? `<path d="M${p.path.map(at).join('L')}" fill="none" stroke="#999" stroke-width="${c * .42}" stroke-linejoin="round" stroke-linecap="round"/>` : ''}<path d="${d}" fill="none" stroke="#000" stroke-width="${key ? .8 : 1.6}" stroke-linecap="square"/><path d="M${a - 5} -14h10l-5 10zM${b - 5} ${H + 3}h10l-5 10z"/></svg>`
+}
+
+// ---------- pages ----------
+let paper, big
+const inner = pages => pages <= 150 ? .5 : pages <= 300 ? .625 : pages <= 500 ? .75 : pages <= 700 ? .875 : 1 // inside margin in inches, always an eighth more than printers ask for
+const down = (n, cols) => `display:grid;grid-auto-flow:column;grid-template-rows:repeat(${Math.ceil(n / cols)},auto);grid-template-columns:repeat(${cols},1fr);align-content:start` // not CSS columns: Safari prints only the first one
+const heading = (t, s, size = 22) => `<h2 style="font-size:${size}pt">${esc(t)}</h2>${s ? `<p class="sub" style="font-size:${big ? 16 : 12}pt">${s}</p>` : ''}`
+function head(t, s, W) { // the real height of the title and the line under it in points; a very long title gets smaller
+  const m = $('measure'); m.style.width = W + 'pt'; let size = 22, h
+  do { m.innerHTML = heading(t, s, size); h = m.getBoundingClientRect().height * .75 } while (h > 110 && (size -= 1) >= 9)
+  h = Math.min(Math.ceil(h) + 1, 110); size = Math.max(size, 9); m.innerHTML = ''; return [h, `<div class="fit" style="top:0;height:${h}pt">${heading(t, s, size)}</div>`]
+}
+const SUB = { ws: p => p.words.length === 1 ? 'Find 1 word.' : `Find ${p.words.length} words.`, su: () => 'Fill in 1 to 9. No number repeats in a row, a column or a box.', cw: () => '', cr: () => 'Each letter stands for another letter. The code is the same for the whole puzzle.', sc: p => p.theme && p.theme !== 'Puzzle' ? 'Put the letters in the right order. The title of this puzzle is a clue.' : 'Put the letters in the right order.', mz: () => 'Go from the top arrow to the bottom arrow.' }
+function puzzlePage(p, name, W, H) { // W and H: the free area in points
+  const [used, title] = head(name, SUB[p.kind](p), W), base = big ? 18 : 12, top = Math.max(big ? 62 : 54, used + 5 + (p.kind === 'cw' ? 18 : 0)), foot = 26, room = H - top - foot; let body = '' // the puzzle starts under the title, however many lines it has
+  const box = (y, h, cls, html, size = base) => `<div class="fit ${cls}" style="top:${y}pt;height:${h}pt;font-size:${size}pt">${html}</div>`
+  if (p.kind === 'ws') { const cols = W > 420 ? big ? 3 : 4 : 2, w = Math.min(W - 4, Math.max(room * .55, room - 22 - Math.ceil(p.words.length / cols) * base * 1.3)), left = top + w + 14; body = box(top, w + 4, '', drawWS(p, w)) + box(left, H - foot - left, 'words', p.words.map(x => `<div>${esc(x[1].toUpperCase())}</div>`).join(''), base).replace('class="fit words" style="', `class="fit words" style="${down(p.words.length, cols)};`) }
+  if (p.kind === 'su') { body = box(top + 14, room - 14, '', drawSU(p, Math.min(W - 6, room - 24))) }
+  if (p.kind === 'cw') { const R = p.rows.length, h = R * Math.min((W - 4) / p.rows[0].length, room * .52 / R, 36) + 6; body = box(top - 18, h, '', drawCW(p, W - 4, h - 4)) + box(top + h - 8, room - h + 8, '', `<div class="clues">${[['Across', p.across], ['Down', p.down]].map(([t, l]) => `<div><h3>${t}</h3>${l.map(x => `<div><b>${x[0]}.</b> ${esc(x[2])} (${x[1].length})</div>`).join('')}</div>`).join('')}</div>`) }
+  if (p.kind === 'cr') {
+    let c = Math.min(big ? 26 : 20, W / 16), lines, l
+    for (; ; c -= .5) { // a long sentence gets smaller letters until it fits
+      const per = Math.floor(W / c); lines = []; l = ''
+      for (const w of p.code.split(' ')) { if (l && (l + ' ' + w).length > per) { lines.push(l); l = w } else l = l ? l + ' ' + w : w } lines.push(l)
+      if (c <= 9 || lines.length * c * 2.5 <= room - 62 && lines.every(x => x.length * c <= W)) break
+    }
+    const hh = c * 2.5; body = box(top + 14, room - 60, '', `<svg width="${W}pt" height="${lines.length * hh}pt" viewBox="0 0 ${W} ${lines.length * hh}">${lines.map((t, y) => [...t].map((ch, x) => { const X = (W - t.length * c) / 2 + (x + .5) * c; return ch === ' ' ? '' : (/[A-Z]/.test(ch) ? `<path d="M${X - c * .4} ${y * hh + c * 1.05}h${c * .8}" stroke="#000"/>` : '') + text(X, y * hh + c * 1.65, ch, c * .8) }).join('')).join('')}</svg>`) + box(H - foot - 40, 40, 'sub', `Hint: ${p.hints.map(h => `<b>${p.code[p.text.indexOf(h)]}</b> is <b>${h}</b>`).join(', ')}`)
+  }
+  if (p.kind === 'sc') { body = box(top + 6, room - 6, '', `<div class="mix">${p.items.map(x => `<div>${x[0]}<br>&nbsp;</div>`).join('')}</div>`, big ? 20 : 14) }
+  if (p.kind === 'mz') { body = box(top + 4, room - 4, '', drawMZ(p, W - 6, room - 40)) }
+  return title + body
+}
+function answerItem(p, w, h) {
+  if (p.kind === 'ws') return drawWS(p, Math.min(w, h), true); if (p.kind === 'su') return drawSU(p, Math.min(w, h) - 4, true); if (p.kind === 'cw') return drawCW(p, w - 4, h - 4, true); if (p.kind === 'mz') return drawMZ(p, w - 6, h - 34, true)
+  if (p.kind === 'cr') return `<div style="font-size:${big ? 14 : 11}pt;text-align:left">${esc(p.text)}</div>`
+  return `<div style="font-size:${big ? 14 : 11}pt;text-align:left;${down(p.items.length, 2)}">${p.items.map(x => `<div>${x[1]}</div>`).join('')}</div>`
+}
+function lay(puzzles, names, total) {
+  const [pw, ph] = paper, out = [], side = .5, wide = (pw - side - inner(total)) * 72, high = (ph - 1) * 72, v = read()
+  const page = (html, no = true) => { const n = out.length + 1, left = n % 2 ? inner(total) : side; out.push(`<div class="page" style="width:${pw}in;height:${ph}in"><div class="in" style="left:${left}in;top:.5in;width:${wide}pt;height:${high}pt">${html}</div>${no ? `<div class="no" style="left:${left}in;width:${wide}pt;bottom:.42in">${n}</div>` : ''}</div>`); return n }
+  page(`<div class="fit" style="top:${high * .28}pt;height:${high * .5}pt;text-align:center;font-size:${pw > 7 ? 40 : 30}pt;line-height:1.15"><b>${esc(v.title || 'Puzzle Book')}</b><div style="font-size:.45em;margin-top:1em;line-height:1.35">${esc(v.sub)}</div><div style="font-size:.45em;margin-top:3em">${esc(v.author)}</div></div>`, false)
+  page(`<div class="fit" style="top:${high * .62}pt;height:${high * .3}pt;font-size:${big ? 16 : 11}pt">${esc(v.rights)}<p>The answers start on page ${puzzles.length + 3}.</p></div>`, false)
+  const first = puzzles.map((p, i) => page(puzzlePage(p, names[i], wide, high)))
+  for (const kind of Object.keys(NAME)) {
+    const l = puzzles.map((p, i) => [p, i]).filter(x => x[0].kind === kind); if (!l.length) continue
+    const cols = kind === 'cr' || kind === 'ws' && pw < 7 ? 1 : 2, rows = kind === 'su' ? pw > 7 ? 3 : 2 : kind === 'cr' ? 6 : 2, w = (wide - 20) / cols, top = 40, h = (high - top - 26) / rows
+    for (let k = 0; k < l.length; k += cols * rows) page(heading('Answers') + l.slice(k, k + cols * rows).map(([p, i], j) => `<div class="cell" style="left:${j % cols * (w + 20)}pt;top:${top + Math.floor(j / cols) * h}pt;width:${w}pt;height:${h - 8}pt"><h4>${esc(names[i])}, page ${first[i]}</h4>${answerItem(p, w, h - 46)}</div>`).join(''))
+  }
+  return out
+}
+function shrink(notes) { // text that is too long gets smaller, never cut; below 9 points the person is told
+  const mm = document.querySelectorAll('#pages .fit, #pages .cell')
+  for (const el of mm) {
+    let s = parseFloat(el.style.fontSize) || 0; const over = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1, t = !el.classList.contains('cell') ? el : el.lastElementChild.tagName === 'svg' ? el.firstElementChild : el.lastElementChild; if (t !== el) s = parseFloat(t.style.fontSize) || (t.tagName === 'H4' ? 11 : 0)
+    while (s > 6 && over()) { s -= .5; t.style.fontSize = s + 'pt' }
+    const n = [...document.querySelectorAll('#pages .page')].indexOf(el.closest('.page')) + 1
+    if (over()) notes.push(`Page ${n}: the text does not fit. Use fewer or shorter lines.`); else if (s && s < 9) notes.push(`Page ${n}: the text had to become very small. Use fewer or shorter lines.`); else if (s && big && s < 14 && t === el) notes.push(`Page ${n}: the text is smaller than large print. Use fewer or shorter lines.`)
+  }
+}
+const scale = () => document.querySelectorAll('.slot').forEach(s => { const p = s.firstElementChild, k = s.clientWidth / p.offsetWidth; p.style.transform = `scale(${k})`; s.style.height = p.offsetHeight * k + 'px' })
+let run = 0, stale = false
+const old = () => { stale = true; $('save').disabled = true; $('state').textContent = 'You changed something in the form. Press “Make the book” to see your new pages.' } // Save as PDF never prints an older book than the form shows
+async function make() {
+  stale = false; const me = ++run, v = read(), notes = [], jobs = [], seed = v.edition || 1, puzzles = []; try { localStorage.setItem(KEY, JSON.stringify(v)) } catch { }
+  $('make').disabled = $('save').disabled = true; paper = v['paper-size'].split('x').map(Number); big = v.large
+  const lists = Engine.lists(v.words, notes), cl = Engine.clues(v.clues); notes.push(...cl.notes)
+  const uniq = l => { const seen = {}; return l.map(x => { const n = seen[x.theme] = (seen[x.theme] || 0) + 1; return n > 1 ? { ...x, theme: `${x.theme} ${n}` } : x }) }
+  if (v['do-ws']) for (const l of uniq(lists)) jobs.push(() => Engine.wordSearch({ ...l, size: +v.grid, level: v.level, seed }))
+  for (const s of uniq(cl.sets)) jobs.push(Object.assign(() => Engine.crossword({ ...s, seed }), { slow: true }))
+  for (const level of ['Easy', 'Medium', 'Hard']) for (let n = 1; n <= num('su-' + level, 200); n++) jobs.push(() => Engine.sudoku({ level, seed, n }))
+  v.quotes.split('\n').map(x => x.trim()).filter(Boolean).forEach((text, n) => jobs.push(() => Engine.cryptogram({ text, seed, n })))
+  if (v['do-sc']) for (const l of uniq(lists)) jobs.push(() => Engine.scramble({ ...l, seed }))
+  for (const cols of [12, 20, 30]) for (let n = 1; n <= num('mz-' + cols, 100); n++) jobs.push(() => Engine.maze({ cols, shape: (paper[1] - 2.7) / (paper[0] - 1.1), seed, n }))
+  let t = performance.now()
+  for (const [i, job] of jobs.entries()) {
+    if (job.slow || performance.now() - t > 60) { $('state').textContent = `Making puzzle ${i + 1} of ${jobs.length}…`; await new Promise(r => setTimeout(r, 20)); if (me !== run) return; t = performance.now() }
+    const p = job(); if (p.notes) notes.push(...p.notes)
+    if (p.kind) { const bad = Checker.check(p, Engine.RUDE); if (bad.length) { notes.push(`One ${NAME[p.kind].toLowerCase()} could not be finished, so it was left out of the book. To get a different ${NAME[p.kind].toLowerCase()}, use a different edition number.`); console.warn(bad[0]) } else puzzles.push(p) }
+  }
+  const at = {}, names = puzzles.map(p => { const n = at[p.kind] = (at[p.kind] || 0) + 1; return `${NAME[p.kind]} ${n}${p.theme ? ': ' + p.theme : p.level ? ': ' + p.level : ''}` })
+  let pages = []; if (puzzles.length) { pages = lay(puzzles, names, 24); pages = lay(puzzles, names, pages.length) }
+  $('paper').textContent = `@page{size:${paper[0]}in ${paper[1]}in;margin:0}`; $('pages').innerHTML = pages.map(p => `<div class="slot">${p}</div>`).join(''); shrink(notes); scale()
+  $('state').innerHTML = puzzles.length ? `<b>${puzzles.length} ${puzzles.length === 1 ? 'puzzle' : 'puzzles'}, ${pages.length} pages.</b> Every puzzle has a solution and has been checked.${notes.length ? `<ul class="bad">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}` : `<b class="bad">There is nothing to make yet.</b> Add some words, clues, sentences, sudoku or mazes.${notes.length ? `<ul class="bad">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}`
+  $('make').disabled = false; $('save').disabled = !puzzles.length; if (stale) old(); document.body.dataset.ready = `${puzzles.length}/${pages.length}/${notes.length}`
+}
+$('form').addEventListener('submit', e => { e.preventDefault(); make() }); $('form').addEventListener('input', old); $('save').addEventListener('click', () => print()); addEventListener('resize', scale)
+if (location.hash.startsWith('#set=')) try { show(JSON.parse(decodeURIComponent(location.hash.slice(5)))) } catch { }
+make()
+</script></body></html>
