@@ -5,7 +5,7 @@ const Offer = (() => {
   const day = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-') }
   let last = ''; try { last = localStorage.getItem(KEY) || '' } catch { /* private window: once in this visit */ }
   const hide = () => { box.hidden = true }
-  $('offer-close').addEventListener('click', () => { hide(); $('after').focus({ preventScroll: true }) })
+  $('offer-close').addEventListener('click', () => { hide(); const a = $('after'); (a.disabled ? $('count') || $('number') : a).focus({ preventScroll: true }) }) // after the very last puzzle there is no next one: on to the menu
   $('offer-next').addEventListener('click', () => { hide(); $('after').click(); scrollTo(0, 0) })
   return {
     hide,
