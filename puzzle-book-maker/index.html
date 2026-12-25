@@ -58,10 +58,12 @@ const Engine = (() => {
   const DIRS = { easy: [[0, 1], [1, 0]], medium: [[0, 1], [1, 0], [1, 1], [-1, 1]], hard: [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]] }
 
   // ---------- reading what the person typed ----------
-  const PARTS = /[,;\t|]|\s\/\s/, DOT = /^[-–—*]\s+|^[•●▪◦·]\s*/, NUMBER = /^[([]?\d{1,2}(?:\.?[)\]]|\.)(?!\d)\s*/, LETTER = /^[([]?(?:[a-z]|([a-z])\1|[ivx]{2,5})\.?[)\]]\s*/i, DASH = /\s[-–—]\s/
+  const PARTS = /[,;\t|]|\s\/\s/, DOT = /^[-–—*]\s+|^[•●▪◦·]\s*/, NUMBER = /^[([]?\d{1,2}(?:\.?[)\]]|\.)(?!\d)\s*/, LETTER = /^[([]?(?:[a-z]|([a-z])\1|[ivx]{2,7})\.?[)\]]\s*/i, DASH = /\s[-–—]\s/
   function unmark(text) { // takes "- ", "1. ", "a) ", "[a] " and "ii) " off the entries of a list; one such mark alone may be a name, as in "7. Up"
     const all = text.split(/\n|[,;\t|]/).map(x => x.trim()), marks = [DOT, ...[NUMBER, LETTER].filter(m => all.filter(x => m.test(x)).length > 1)]
-    return s => { s = s.trim(); const m = marks.find(m => m.test(s)); return m ? s.replace(m, '').trim() : s }
+    const item = s => { s = s.trim(); const m = marks.find(m => m.test(s)); if (!m && marks.includes(LETTER) && MARK.test(s)) item.odd.add(s); return m ? s.replace(m, '').trim() : s }
+    item.odd = new Set() // "c bear" among "a) tiger" and "b) rabbit": probably a mark with its bracket left out
+    return item
   }
   // Where the theme ends when the words stand on the same line: at the colon, else at an open bracket, else at the first "=" or dash. A bracket that closes before the end of the line is no such sign, as in "Unit 2 (Plants): stem, root".
   function onLine(own, split) {
@@ -73,9 +75,12 @@ const Engine = (() => {
     return words.length > 1 ? { theme, words, sure: sure && !/:(?![\d/])|=|[()]/.test(words[0].replace(/\([^()]*\)/g, '')) && !DASH.test(words[0]) } : null
   }
   // A letter that seems to mark a line and stays in the entry: "a. cat", "a.cat", "a - cat", but not "X-ray", "E.T.", "D'Arcy" or "a cat". "a cat, b dog" is told by the order of its letters.
-  const FIRST = /^[^\p{L}\p{N}]*(?:\p{L}|(\p{L})\1|[ivx]{2,5})(?=[^\p{L}\p{N}])(?:(?![-'’&+/ .]\p{L})[^\p{L}\p{N}]+\p{L}|\.\p{L}{2})/iu
-  const MARK = /^[^\p{L}\p{N}]*(\p{L}|(\p{L})\2|[ivx]{2,5})(?=[^\p{L}\p{N}])[^\p{L}\p{N}]+\p{L}/iu, ROMAN = 'i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi xvii xviii xix xx'.split(' ')
-  const inOrder = list => list.findIndex((w, i) => { const [a, b] = [w, list[i + 1] || ''].map(x => (x.match(MARK)?.[1] || '').toLowerCase()); return a && b && (ROMAN.includes(a) && ROMAN[ROMAN.indexOf(a) + 1] === b || a.length === b.length && b.charCodeAt(0) === a.charCodeAt(0) + 1 && !(a[1] && a[1] !== a[0])) })
+  const FIRST = /^[^\p{L}\p{N}]*(?:\p{L}|(\p{L})\1|[ivx]{2,7})(?=[^\p{L}\p{N}])(?:(?![-'’&+/ .]\p{L})[^\p{L}\p{N}]+\p{L}|\.\p{L}{2})/iu
+  const MARK = /^[^\p{L}\p{N}]*(\p{L}|(\p{L})\2|[ivx]{2,7})(?=[^\p{L}\p{N}])[^\p{L}\p{N}]+\p{L}/iu, ROMAN = 'i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi xvii xviii xix xx'.split(' ')
+  function lineMark(list, odd) { // the first entry whose letter seems to mark a line although the entry alone could be a phrase
+    const all = list.filter(w => MARK.test(w)), id = w => w.match(MARK)[1].toLowerCase()
+    return list.find(w => odd.has(w)) || all.find((w, i) => { if (i + 1 === all.length) return false; const a = id(w), b = id(all[i + 1]); return ROMAN.includes(a) && ROMAN[ROMAN.indexOf(a) + 1] === b || a.length === b.length && b.charCodeAt(0) === a.charCodeAt(0) + 1 && !(a[1] && a[1] !== a[0]) })
+  }
   const letterNote = w => `“${w}” has a letter by itself at the beginning. That letter is in the puzzle too. If the letters only mark the lines of your list, take them off.`
   // The rule: a "# Theme" line starts a puzzle and every line under it is words. Only what does not follow the rule is guessed, and a guess that could be wrong is told.
   function lists(text, notes = []) {
@@ -94,7 +99,7 @@ const Engine = (() => {
       if (!cur) start('')
       for (const w of split(l)) { cur.words.push(w); if (/^[^:]+:\s+\S/.test(w)) notes.push(`“${w}” is one item in your word list. To start a new puzzle with it, type a pound sign (#) in front of it.`) }
     }
-    for (const x of out) { const k = inOrder(x.words); if (k >= 0) notes.push(`Word list “${x.theme}”: ${letterNote(x.words[k])}`) }
+    for (const x of out) { const w = lineMark(x.words, item.odd); if (w) notes.push(`Word list “${x.theme}”: ${letterNote(w)}`) }
     for (const x of out) if (!x.words.length) notes.push(`The word list “${x.theme}” is empty, so it was left out. Type the words on the line under the theme, with commas between them.`)
     return out.filter(x => x.words.length)
   }
@@ -106,9 +111,10 @@ const Engine = (() => {
       if (!cur) { cur = { theme: 'Crossword', pairs: [], lines: 0 }; out.push(cur) }
       cur.lines++
       const k = l.indexOf(':'); if (k < 1 || !l.slice(k + 1).trim()) { notes.push(`Crossword “${cur.theme}”: “${l}” has no clue after a colon, so it was left out.`); continue }
-      cur.pairs.push([l.slice(0, k).trim(), l.slice(k + 1).trim()])
+      const answer = l.slice(0, k).trim(); if (item.odd.has(l) && MARK.test(answer)) item.odd.add(answer)
+      cur.pairs.push([answer, l.slice(k + 1).trim()])
     }
-    for (const x of out) { const own = x.pairs.map(k => k[0]), a = own.find(k => FIRST.test(k)) || own[inOrder(own)]; if (a) notes.push(`Crossword “${x.theme}”: ${letterNote(a)}`) }
+    for (const x of out) { const own = x.pairs.map(k => k[0]), a = own.find(k => FIRST.test(k)) || lineMark(own, item.odd); if (a) notes.push(`Crossword “${x.theme}”: ${letterNote(a)}`) }
     for (const x of out) if (!x.lines) notes.push(`The crossword list “${x.theme}” is empty, so it was left out. Type each answer, a colon and its clue on its own line under the theme.`)
     return { sets: out.filter(x => x.pairs.length), notes }
   }
