@@ -9,10 +9,10 @@
   const read = n => { const a = games[n]?.a; return typeof a === 'string' && /^[012]{0,10}$/.test(a) ? [...a].map(Number) : [] }
   function save() { const b = best(number), top = given.length === TEN ? Math.max(b, right()) : b; if (given.length || top >= 0) games[number] = { a: given.join(''), ...(top >= 0 ? { best: top } : {}) }; else delete games[number]; try { localStorage.setItem(KEY, JSON.stringify({ number, games })) } catch { /* private window: play goes on, nothing is kept */ } }
   const named = () => { $('named').textContent = $('number').selectedOptions[0]?.textContent || '' } // the menu's own line cuts long names, so this one shows them
-  const list = () => { [...$('number').options].forEach((o, i) => { o.textContent = PUZZLES[i].theme + (best(i + 1) >= 0 ? ', ' + say('best', { n: best(i + 1) }) : '') }); named() }
+  const list = () => { [...$('number').options].forEach((o, i) => { o.textContent = PUZZLES[i].theme + (best(i + 1) >= 0 ? '. ' + say('best', { n: best(i + 1) }) : '') }); named() }
   const bring = e => { const r = e.getBoundingClientRect(), by = r.bottom > innerHeight - 8 ? Math.min(r.bottom - innerHeight + 12, r.top) : r.top < 0 ? r.top - 8 : 0; if (by) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }
   function draw() { // the question at place "at"; at === TEN is the score
-    const over = at >= TEN, done = !over && at < given.length; $('play').hidden = over; $('end').hidden = !over; sure = false; $('ask2').textContent = ''
+    Offer.hide(); const over = at >= TEN, done = !over && at < given.length; $('play').hidden = over; $('end').hidden = !over; sure = false; $('ask2').textContent = ''
     $('number').value = number; named(); if (over) return finish()
     const [q, choices, key, note] = Q()[at]; $('where').textContent = say('where', { i: at + 1 }); $('sofar').textContent = say('sofar', { n: right() }); $('ask').textContent = q
     $('choices').replaceChildren(...choices.map((c, i) => { const b = make('button'), mark = done && (i === key ? 'yes' : i === given[at] ? 'no' : ''); b.type = 'button'; b.append(make('b', 'ABC'[i]), make('span', c)); b.disabled = done; if (mark) { b.className = mark; b.setAttribute('aria-label', `${'ABC'[i]}, ${c}, ${W[mark === 'yes' ? 'good' : 'bad']}`) } b.addEventListener('click', () => answer(i)); return b }))
@@ -20,7 +20,7 @@
   }
   function finish() { const n = right(); $('total').textContent = n === TEN ? W.all : say('result', { n }); $('list').replaceChildren(...Q().map(([q, c, k, note]) => { const li = make('li', q + ' '); li.append(make('b', c[k]), make('span', note)); return li })); $('more').disabled = number >= COUNT }
   function answer(i) { if (at !== given.length || at >= TEN) return; given.push(i); save(); if (given.length === TEN) list(); draw(); $('go').focus({ preventScroll: true }); bring($('go')) }
-  function on() { at++; draw(); const e = at >= TEN ? $('total') : $('ask'); e.focus({ preventScroll: true }); bring(at >= TEN ? e : $('play')); if ($('play').getBoundingClientRect().top < 0 && at < TEN) scrollBy({ top: $('play').getBoundingClientRect().top - 8, behavior: 'auto' }) }
+  function on() { at++; draw(); if (at >= TEN) Offer.done(Object.fromEntries(Object.keys(games).map(n => [n, { d: best(n) >= 0 }]))); const e = at >= TEN ? $('total') : $('ask'); e.focus({ preventScroll: true }); bring(at >= TEN ? e : $('play')); if ($('play').getBoundingClientRect().top < 0 && at < TEN) scrollBy({ top: $('play').getBoundingClientRect().top - 8, behavior: 'auto' }) }
   function open(n) { number = n; given = read(n); at = given.length; draw(); sheet(); save() }
   function clear() { given = []; at = 0; save(); draw(); $('ask').focus({ preventScroll: true }); bring($('play')) }
   function sheet() { $('name').textContent = PUZZLES[number - 1].theme; $('name2').textContent = `${PUZZLES[number - 1].theme}: ${W.answers2}`

@@ -11,7 +11,7 @@
   if (!number) number = today
 
   const solve = v => { const g = [...v], go = () => { const c = Logic.candidates(g); let b = -1, n = 10; for (let i = 0; i < 81; i++) if (!g[i]) { let k = 0; for (let m = c[i]; m; m &= m - 1) k++; if (k < n) { n = k; b = i } } if (b < 0) return true; for (let d = 1; d < 10; d++) if (c[b] >> d - 1 & 1) { g[b] = d; if (go()) return true } g[b] = 0; return false }; go(); return g }
-  const save = () => { const id = `${level}-${number}`; if (value.some((v, i) => v !== given[i]) || notes.some(Boolean)) games[id] = { v: value.join(''), n: notes, ...(solved() || games[id]?.d ? { d: 1 } : {}) }; else if (games[id]?.d) games[id] = { d: 1 }; else delete games[id]; try { localStorage.setItem(KEY, JSON.stringify({ level, number, games })) } catch { /* private window: play goes on, nothing is kept */ } if (solved()) list() }
+  const save = () => { const id = `${level}-${number}`; if (value.some((v, i) => v !== given[i]) || notes.some(Boolean)) games[id] = { v: value.join(''), n: notes, ...(solved() || games[id]?.d ? { d: 1 } : {}) }; else if (games[id]?.d) games[id] = { d: 1 }; else delete games[id]; try { localStorage.setItem(KEY, JSON.stringify({ level, number, games })) } catch { /* private window: play goes on, nothing is kept */ } if (solved()) list(); else Offer.hide() }
   const tell = (...lines) => { $('say').replaceChildren(...lines.map(l => { const p = document.createElement('p'); p.textContent = l; return p })) }
   const quiet = () => { asked = null; sure = false; told = [] }
   const full = () => value.every(Boolean), solved = () => value.join('') === answer.join('')
@@ -36,7 +36,7 @@
   const named = () => { $('named').textContent = $('count').selectedOptions[0]?.textContent || '' } // the menu's own line cuts long names, so this one shows them
   const list = () => { for (let n = 1; n <= COUNT; n++) { const o = $('count').options[n - 1] || $('count').appendChild(new Option('', n)), t = say('count', { n }) + (games[`${level}-${n}`]?.d ? ', ' + W.done : ''); if (o.textContent !== t) o.textContent = t }; named() }
   function open(l, n) {
-    level = l; number = n; given = [...PUZZLES[l][n - 1]].map(Number); answer = solve(given); value = [...given]; notes = Array(81).fill(0); past = []; wrong = new Set(); quiet()
+    Offer.hide(); level = l; number = n; given = [...PUZZLES[l][n - 1]].map(Number); answer = solve(given); value = [...given]; notes = Array(81).fill(0); past = []; wrong = new Set(); quiet()
     const g = games[`${l}-${n}`]; if (g && /^[0-9]{81}$/.test(g.v)) { value = [...g.v].map((x, i) => given[i] || Number(x)); if (Array.isArray(g.n) && g.n.length === 81) notes = g.n.map(x => x & 511) }
     sel = -1; list(); tell(solved() ? W.solved : W.pick); draw(); save()
   }
@@ -47,7 +47,7 @@
       if (value[sel] === d && !(d === 0 && notes[sel])) return draw()
       keep(); value[sel] = d; if (!d) notes[sel] = 0; else { notes[sel] = 0; for (const p of Logic.PEERS[sel]) notes[p] &= ~(1 << d - 1) } wrong.delete(sel)
     }
-    tell(...(solved() ? [W.solved] : full() ? [W.full] : [])); draw(); save()
+    tell(...(solved() ? [W.solved] : full() ? [W.full] : [])); draw(); save(); if (solved()) Offer.done(games)
   }
   function check() { quiet(); wrong = new Set(value.map((v, i) => v && v !== answer[i] ? i : -1).filter(i => i >= 0)); tell(solved() ? W.solved : wrong.size > 1 ? say('wrongs', { n: wrong.size }) : wrong.size ? W.wrong1 : W.fine); draw() }
   const bring = marked => { // Hint can be pressed far below the grid on a small screen
@@ -58,7 +58,7 @@
     if (solved()) return tell(W.solved)
     const bad = value.findIndex((v, i) => v && v !== answer[i])
     if (bad >= 0) { quiet(); wrong.add(bad); sel = bad; tell(say('hintWrong', { d: value[bad], ...at(bad) })); return draw() }
-    if (asked) { const h = asked; keep(); value[h.cell] = h.number; notes[h.cell] = 0; for (const p of Logic.PEERS[h.cell]) notes[p] &= ~(1 << h.number - 1); sel = h.cell; quiet(); tell(say('goes', { d: h.number, ...at(h.cell) }), ...(solved() ? [W.solved] : [])); draw(); return save() }
+    if (asked) { const h = asked; keep(); value[h.cell] = h.number; notes[h.cell] = 0; for (const p of Logic.PEERS[h.cell]) notes[p] &= ~(1 << h.number - 1); sel = h.cell; quiet(); tell(say('goes', { d: h.number, ...at(h.cell) }), ...(solved() ? [W.solved] : [])); draw(); save(); if (solved()) Offer.done(games); return }
     quiet(); const h = asked = Logic.hint(value), more = h.steps.length ? 'now' : 'look'
     const lines = h.steps.map(s => { if (s.kind === 'locked') return say('locked', { unit: unit(s.u), unit2: unit(s.v), d: s.d + 1 }); const [a, b] = s.kind === 'pair' ? [s.a, s.b] : s.cells, [d, e] = s.kind === 'pair' ? s.numbers.map(x => x + 1) : [s.d + 1, s.e + 1], A = at(a), B = at(b); return say(s.kind, { unit: unit(s.u), d, e, r: A.r, c: A.c, r2: B.r, c2: B.c }) })
     if (h.why === 'place') { sel = -1; told = h.unit.cells; lines.push(say(more + 'Unit', { unit: unit(h.unit), d: h.number })) } else { sel = h.cell; lines.push(say(more + 'Cell', at(h.cell))) }

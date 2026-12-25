@@ -27,7 +27,7 @@
     $('left').textContent = say('left', { n: g.entries.filter(e => e.cells.every(i => value[i])).length, all: g.entries.length }); $('count').value = number; named(); $('before').disabled = number <= 1; $('after').disabled = number >= COUNT
   }
   function open(k) {
-    number = k; g = Logic.read(PUZZLES[k - 1]); const old = typeof games[k]?.v === 'string' && games[k].v.length === g.answer.length ? games[k].v : ''
+    Offer.hide(); number = k; g = Logic.read(PUZZLES[k - 1]); const old = typeof games[k]?.v === 'string' && games[k].v.length === g.answer.length ? games[k].v : ''
     value = [...g.answer].map((a, i) => a === '.' ? '.' : /[A-Z]/.test(old[i] || '') ? old[i] : ''); wrong = new Set(); sure = false; word = g.entries.find(e => e.cells.some(i => !value[i])) || g.entries[0]; here = word.cells.find(i => !value[i]) ?? word.cells[0]
     $('theme').textContent = PUZZLES[k - 1].theme; $('grid').style.setProperty('--n', g.w); cells = {}
     $('grid').replaceChildren(...Array.from({ length: g.h }, (_, r) => { const row = document.createElement('div'); row.setAttribute('role', 'row'); for (let c = 0; c < g.w; c++) { const i = r * g.w + c, e = row.appendChild(document.createElement('div')); if (g.answer[i] === '.') { e.className = 'gap'; e.setAttribute('role', 'presentation'); continue } e.setAttribute('role', 'gridcell'); e.className = 'cell'; const n = e.appendChild(document.createElement('small')); n.textContent = g.numbers[i] || ''; e.appendChild(document.createElement('span')); cells[i] = e } return row }))
@@ -44,13 +44,13 @@
     sure = false; if (solved()) { tell(W.solved); return draw() }
     const at = word.cells.indexOf(here); wrong.delete(here)
     if (letter) { value[here] = letter; here = word.cells[at + 1] ?? here } else if (value[here]) value[here] = ''; else { here = word.cells[at - 1] ?? here; value[here] = ''; wrong.delete(here) }
-    tell(solved() ? W.solved : full() ? W.full : ''); draw(); save(); if (solved()) { list(); bring() }
+    tell(solved() ? W.solved : full() ? W.full : ''); draw(); save(); if (solved()) { list(); Offer.done(games); bring() }
   }
   function check() { const bad = value.flatMap((v, i) => v && v !== g.answer[i] ? [i] : []); sure = false; wrong = new Set(bad); tell(solved() ? W.solved : bad.length > 1 ? say('wrongs', { n: bad.length }) : bad.length ? W.wrong1 : value.some(v => /[A-Z]/.test(v)) ? W.fine : W.none); draw() }
   function show() {
     sure = false; if (solved()) return tell(W.solved)
     const open = i => value[i] !== g.answer[i]; if (!word.cells.some(open)) { const from = g.entries.indexOf(word); word = [...g.entries.slice(from), ...g.entries.slice(0, from)].find(e => e.cells.some(open)) }
-    here = word.cells.includes(here) && open(here) ? here : word.cells.find(open); value[here] = g.answer[here]; wrong.delete(here); tell(solved() ? W.solved : say('shown', { l: value[here] })); draw(); save(); if (solved()) list()
+    here = word.cells.includes(here) && open(here) ? here : word.cells.find(open); value[here] = g.answer[here]; wrong.delete(here); tell(solved() ? W.solved : say('shown', { l: value[here] })); draw(); save(); if (solved()) { list(); Offer.done(games) }
   }
   const bring = () => { // a clue or a button can be pressed far below the grid on a small screen
     const box = e => e.getBoundingClientRect(), pad = box($('keys')), m = [...word.cells.map(i => box(cells[i])), box($('now')), box($('say')), ...(pad.height ? [pad] : [])], by = Logic.move(innerHeight, box($('grid')).top, Math.min(...m.map(r => r.top)), Math.max(...m.map(r => r.bottom)))
@@ -73,7 +73,7 @@
   for (const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.addEventListener('click', () => put(l)); $('keys').insertBefore(b, $('erase')) }
   $('erase').addEventListener('click', () => put('')); $('back').addEventListener('click', () => turn(-1)); $('on').addEventListener('click', () => turn(1))
   $('check').addEventListener('click', () => { check(); bring() }); $('show').addEventListener('click', () => { show(); bring() }); $('print').addEventListener('click', () => window.print())
-  $('again').addEventListener('click', () => { if (!sure) { sure = true; return tell(W.sure) } value = value.map(v => v === '.' ? '.' : ''); wrong = new Set(); go(g.entries[0]); save() })
+  $('again').addEventListener('click', () => { if (!sure) { sure = true; return tell(W.sure) } value = value.map(v => v === '.' ? '.' : ''); wrong = new Set(); Offer.hide(); go(g.entries[0]); save() })
   $('before').addEventListener('click', () => open(number - 1)); $('after').addEventListener('click', () => open(number + 1)); $('count').addEventListener('change', e => open(Number(e.target.value)))
   open(number)
 })()
