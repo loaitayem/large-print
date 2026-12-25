@@ -58,7 +58,7 @@ const Engine = (() => {
   const DIRS = { easy: [[0, 1], [1, 0]], medium: [[0, 1], [1, 0], [1, 1], [-1, 1]], hard: [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]] }
 
   // ---------- reading what the person typed ----------
-  const PARTS = /[,;\t|]|\s\/\s/, DOT = /^[-–—*]\s+|^[•●▪◦·]\s*/, NUMBER = /^[([]?\d{1,2}(?:\.?[)\]]|\.)(?!\d)\s*/, LETTER = /^[([]?(?:[a-z]|([a-z])\1|[ivx]{2,7})\.?[)\]]\s*/i, DASH = /\s[-–—]\s/
+  const PARTS = /[,;\t|]|\s\/\s/, DOT = /^(?:[-–—*+~]\s+|(?:[•·‣⁃∙§\u25a0-\u25ff\u2190-\u21ff\u2605\u2606\u2610-\u2612\u2705\u2713-\u2718\u2756\u2794-\u27be\ue000-\uf8ff]\ufe0f?|\ud83d[\udd36-\udd39]|>|\[[\sxX]?\])\s*)+/, NUMBER = /^[([]?\d{1,2}(?:\.?[)\]]|\.)(?!\d)\s*/, LETTER = /^[([]?(?:[a-z]|([a-z])\1|[ivx]{2,7})\.?[)\]]\s*/i, DASH = /\s[-–—]\s/
   function unmark(text) { // takes "- ", "1. ", "a) ", "[a] " and "ii) " off the entries of a list; one such mark alone may be a name, as in "7. Up"
     const all = text.split(/\n|[,;\t|]/).map(x => x.trim()), marks = [DOT, ...[NUMBER, LETTER].filter(m => all.filter(x => m.test(x)).length > 1)]
     const item = s => { s = s.trim(); const m = marks.find(m => m.test(s)); if (!m && marks.includes(LETTER) && MARK.test(s)) item.odd.add(s); return m ? s.replace(m, '').trim() : s }
@@ -79,7 +79,8 @@ const Engine = (() => {
   const MARK = /^[^\p{L}\p{N}]*(\p{L}|(\p{L})\2|[ivx]{2,7})(?=[^\p{L}\p{N}])[^\p{L}\p{N}]+\p{L}/iu, ROMAN = 'i ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi xvii xviii xix xx'.split(' ')
   function lineMark(list, odd) { // the first entry whose letter seems to mark a line although the entry alone could be a phrase
     const all = list.filter(w => MARK.test(w)), id = w => w.match(MARK)[1].toLowerCase()
-    return list.find(w => odd.has(w)) || all.find((w, i) => { if (i + 1 === all.length) return false; const a = id(w), b = id(all[i + 1]); return ROMAN.includes(a) && ROMAN[ROMAN.indexOf(a) + 1] === b || a.length === b.length && b.charCodeAt(0) === a.charCodeAt(0) + 1 && !(a[1] && a[1] !== a[0]) })
+    return list.find(w => odd.has(w)) || (list.filter(w => /^o\s/.test(w)).length > 1 || list.filter(w => /^x\s/.test(w)).length > 1) && list.find(w => /^[ox]\s/.test(w)) || // "o tiger, o rabbit": the round sign of a word processor
+      all.find((w, i) => { if (i + 1 === all.length) return false; const a = id(w), b = id(all[i + 1]); return ROMAN.includes(a) && ROMAN[ROMAN.indexOf(a) + 1] === b || a.length === b.length && b.charCodeAt(0) === a.charCodeAt(0) + 1 && !(a[1] && a[1] !== a[0]) })
   }
   const letterNote = w => `“${w}” has a letter by itself at the beginning. That letter is in the puzzle too. If the letters only mark the lines of your list, take them off.`
   // The rule: a "# Theme" line starts a puzzle and every line under it is words. Only what does not follow the rule is guessed, and a guess that could be wrong is told.
