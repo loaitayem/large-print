@@ -23,6 +23,10 @@ These games run in your browser. You don't need to sign in, and you can print ea
 - [Cryptograms](https://loaitayem.github.io/large-print/play-cryptogram/): 120 coded sentences, each available at three difficulty levels
 - [Trivia](https://loaitayem.github.io/large-print/play-trivia/): 16 quizzes with ten questions each
 
+## Make your own puzzle book
+
+- [Puzzle Book Maker](https://loaitayem.github.io/large-print/puzzle-book-maker/): type your words and clues, and print a puzzle book with the answers at the back. The Puzzle Book Maker is free.
+
 ## Printable books with free sample pages
 
 You can print some pages of each one for free before you decide to buy.
