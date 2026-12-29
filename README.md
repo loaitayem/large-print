@@ -15,7 +15,7 @@ Every puzzle PDF in this list is free and has the answers at the end.
 
 ## Free puzzles to play online
 
-These games run in your browser. You don't need to sign in, and you can print each puzzle. There are no ads.
+These games run in your browser. You don't need to sign in, and you can print each puzzle.
 
 - [Word search](https://loaitayem.github.io/large-print/play-word-search/): 300 puzzles on 100 themes
 - [Sudoku](https://loaitayem.github.io/large-print/play-sudoku/): 600 puzzles, with hints that explain the next step
