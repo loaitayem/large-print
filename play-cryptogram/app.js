@@ -41,7 +41,7 @@
   function show() { // the pressed letter when it is still open, else the next open one
     sure = false; if (solved()) return tell(won())
     const open = i => value[g.squares[i].code] !== g.answer[g.squares[i].code]; if (!open(here)) for (let i = 1; i <= g.squares.length; i++) if (open((here + i) % g.squares.length)) { here = (here + i) % g.squares.length; break }
-    const c = code(), l = g.answer[c], a = g.codes.find(x => value[x] === l && x !== c); if (a) { delete value[a]; wrong.delete(a) } value[c] = l; wrong.delete(c); after(say('shown', { l }))
+    const c = code(), l = g.answer[c], a = g.codes.find(x => value[x] === l && x !== c); if (a) { delete value[a]; wrong.delete(a) } value[c] = l; wrong.delete(c); const shown = here; here = Logic.next(g, value, here); if (here < 0) here = shown; after(say('shown', { l }))
   }
   const bring = () => { // the buttons can stand far below the sentence on a small screen
     const box = e => e.getBoundingClientRect(), m = [box(cells[here]), box($('say')), box($('offer').hidden ? $('keys') : $('offer'))], by = Logic.move(innerHeight, box($('text')).top, Math.min(...m.map(r => r.top)), Math.max(...m.map(r => r.bottom)))

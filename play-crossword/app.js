@@ -50,7 +50,7 @@
   function show() {
     sure = false; if (solved()) return tell(W.solved)
     const open = i => value[i] !== g.answer[i]; if (!word.cells.some(open)) { const from = g.entries.indexOf(word); word = [...g.entries.slice(from), ...g.entries.slice(0, from)].find(e => e.cells.some(open)) }
-    here = word.cells.includes(here) && open(here) ? here : word.cells.find(open); value[here] = g.answer[here]; wrong.delete(here); tell(solved() ? W.solved : say('shown', { l: value[here] })); draw(); save(); if (solved()) { list(); Offer.done(games) }
+    here = word.cells.includes(here) && open(here) ? here : word.cells.find(open); value[here] = g.answer[here]; wrong.delete(here); tell(solved() ? W.solved : say('shown', { l: value[here] })); const at = word.cells.indexOf(here); here = word.cells.slice(at + 1).find(i => !value[i]) ?? word.cells.find(i => !value[i]) ?? here; draw(); save(); if (solved()) { list(); Offer.done(games) }
   }
   const bring = () => { // a clue or a button can be pressed far below the grid on a small screen
     const box = e => e.getBoundingClientRect(), pad = box($('keys')), m = [...word.cells.map(i => box(cells[i])), box($('now')), box($('say')), ...(pad.height ? [pad] : [])], by = Logic.move(innerHeight, box($('grid')).top, Math.min(...m.map(r => r.top)), Math.max(...m.map(r => r.bottom)))
