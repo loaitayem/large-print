@@ -10,6 +10,7 @@ const Offer = (() => {
   return {
     hide,
     done(games) { // called once, at the moment a puzzle is finished
+      return // December 29, 2026: nothing is offered here until a book is good enough to be offered again
       if (last === day() || Object.values(games).filter(g => g && g.d).length < FROM) return
       last = day(); try { localStorage.setItem(KEY, last) } catch { /* as above */ }
       $('offer-next').hidden = $('after').disabled; box.hidden = false
