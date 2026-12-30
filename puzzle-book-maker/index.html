@@ -290,13 +290,15 @@ const Engine = (() => {
     return { kind: 'cr', text: T, code, hints: [order[1], ...shuffle(order.slice(2), r).slice(0, 2)].sort() }
   }
   function scramble({ theme, words, seed }) {
-    const r = rngOf(`sc|${seed}|${theme}`), notes = [], items = [], seen = new Set()
+    const r = rngOf(`sc|${seed}|${theme}`), notes = [], items = [], seen = new Set(), same = new Map(), key = k => [...k].sort().join('')
+    for (const w of words) { const k = letters(w); if (unfit(w) || seen.has(k)) continue; seen.add(k); same.set(key(k), [...same.get(key(k)) || [], k]) } seen.clear() // NOTE and TONE mix to the same letters: they share one line that asks for both
     for (const w of words) {
-      const k = letters(w), no = unfit(w); if (no) { notes.push(`Scramble “${theme}”: ${no}`); continue } if (seen.has(k)) continue; seen.add(k)
+      const k = letters(w), no = unfit(w); if (no) { notes.push(`Scramble “${theme}”: ${no}`); continue } if (seen.has(k)) continue; const all = same.get(key(k)); all.forEach(x => seen.add(x))
       if (k.length > 24) { notes.push(`Scramble “${theme}”: “${w}” has more than 24 letters, so it was left out.${/\s/.test(w.trim()) ? ' If that word is really several words, put commas between them.' : ''}`); continue }
-      if (k.length < 4 || new Set(k).size < 3) { notes.push(`Scramble “${theme}”: “${w}” is too short to mix, so it was left out.`); continue }
-      let s = '', t = 0; do s = shuffle([...k], r).join(''); while (t++ < 3000 && (s === k || t < 2500 && (rude(s) || s.slice(0, 2) === k.slice(0, 2) || [...s].filter((c, i) => c === k[i]).length > k.length / 4)))
-      if (s !== k) items.push([s, k])
+      if (k.length < 4) { notes.push(`Scramble “${theme}”: “${w}” is too short to mix, so it was left out.`); continue }
+      if (new Set(k).size < 3) { notes.push(`Scramble “${theme}”: “${w}” has too few different letters to mix, so it was left out.`); continue }
+      let s = '', t = 0; do s = shuffle([...k], r).join(''); while (t++ < 3000 && (all.includes(s) || t < 2500 && (rude(s) || s.slice(0, 2) === k.slice(0, 2) || [...s].filter((c, i) => c === k[i]).length > k.length / 4)))
+      if (!all.includes(s)) items.push([s, ...all])
     }
     return items.length ? { kind: 'sc', theme, items, notes } : { notes }
   }
@@ -359,7 +361,7 @@ const Checker = (() => {
     for (let i = 0; i < p.text.length; i++) { const a = p.text[i], b = p.code[i]; if (!/[A-Z]/.test(a)) { if (a !== b) return ['a space or mark moved']; continue } if (a === b) return [`${a} stands for itself`]; if ((m[a] ??= b) !== b || (back[b] ??= a) !== a) return ['one letter has two codes'] }
     return p.hints.every(h => m[h]) && new Set(p.hints).size === p.hints.length ? [] : ['a hint letter is not in the text']
   }
-  const sc = p => p.items.filter(([a, b]) => a === b || [...a].sort().join('') !== [...b].sort().join('')).map(x => `${x[1]} is not mixed right`)
+  const sc = p => p.items.filter(([a, ...all]) => !all.length || all.some(b => a === b || [...a].sort().join('') !== [...b].sort().join(''))).map(x => `${x[1]} is not mixed right`)
   const mz = p => {
     const bad = [], n = p.rows * p.cols, near = Array.from({ length: n }, () => new Set())
     for (const [a, b] of p.open) { if (b - a !== p.cols && !(b - a === 1 && b % p.cols)) bad.push('an opening joins squares that do not touch'); near[a].add(b); near[b].add(a) }
@@ -386,9 +388,9 @@ const NAME = { ws: 'Word Search', su: 'Sudoku', cw: 'Crossword', cr: 'Cryptogram
 // ---------- drawing ----------
 const text = (x, y, s, size, more = '') => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dy=".36em" ${more}>${esc(s)}</text>`
 function drawWS(p, w, key) {
-  const N = p.size, c = w / N; let s = ''; if (!key) p.letter = c * .66
+  const N = p.size, c = w / N, f = !key ? .66 : big ? .76 : .7; let s = ''; if (!key) p.letter = c * .66
   if (key) for (const k in p.at) { const a = p.at[k][0], b = p.at[k].at(-1); const X = (a[1] + .5) * c, Y = (a[0] + .5) * c, L = Math.hypot(b[1] - a[1], b[0] - a[0]) * c, d = c * .82; s += `<rect x="${X - d / 2}" y="${Y - d / 2}" width="${L + d}" height="${d}" rx="${d / 2}" transform="rotate(${Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI} ${X} ${Y})" fill="#000" fill-opacity=".07" stroke="#000" stroke-width=".7"/>` }
-  p.grid.forEach((row, y) => [...row].forEach((ch, x) => { s += text((x + .5) * c, (y + .5) * c, ch, c * (key ? .7 : .66)) }))
+  p.grid.forEach((row, y) => [...row].forEach((ch, x) => { s += text((x + .5) * c, (y + .5) * c, ch, c * f) }))
   return `<svg width="${w}pt" height="${w}pt" viewBox="-1 -1 ${w + 2} ${w + 2}">${s}<rect width="${w}" height="${w}" fill="none" stroke="#000" stroke-width="${key ? .6 : 1.2}"/></svg>`
 }
 function drawSU(p, w, key) {
@@ -439,16 +441,23 @@ function puzzlePage(p, name, W, H) { // W and H: the free area in points
     }
     const hh = c * 2.5; body = box(top + 14, room - 60, '', `<svg width="${W}pt" height="${lines.length * hh}pt" viewBox="0 0 ${W} ${lines.length * hh}">${lines.map((t, y) => [...t].map((ch, x) => { const X = (W - t.length * c) / 2 + (x + .5) * c; return ch === ' ' ? '' : (/[A-Z]/.test(ch) ? `<path d="M${X - c * .4} ${y * hh + c * 1.05}h${c * .8}" stroke="#000"/>` : '') + text(X, y * hh + c * 1.65, ch, c * .8) }).join('')).join('')}</svg>`) + box(H - foot - 40, 40, 'sub', `Hint: ${p.hints.map(h => `<b>${p.code[p.text.indexOf(h)]}</b> is <b>${h}</b>`).join(', ')}`)
   }
-  if (p.kind === 'sc') { body = box(top + 6, room - 6, '', `<div class="mix" style="${down(p.items.length, 2)};column-gap:24pt">${p.items.map((x, i) => `<div>${i + 1}. ${x[0]}<br>&nbsp;</div>`).join('')}</div>`, big ? 20 : 14) }
+  if (p.kind === 'sc') { body = box(top + 6, room - 6, '', `<div class="mix" style="${down(p.items.length, 2)};column-gap:24pt">${p.items.map((x, i) => `<div>${i + 1}. ${x[0]}${x.length > 2 ? ` (${x.length - 1} words)` : ''}<br>&nbsp;</div>`).join('')}</div>`, big ? 20 : 14) }
   if (p.kind === 'mz') { body = box(top + 4, room - 4, '', drawMZ(p, W - 6, room - 40)) }
   return title + body
 }
 function answerItem(p, w, h) {
   if (p.kind === 'ws') return drawWS(p, Math.min(w, h), true); if (p.kind === 'su') return drawSU(p, Math.min(w, h) - 4, true); if (p.kind === 'cw') return drawCW(p, w - 4, h - 4, true); if (p.kind === 'mz') return drawMZ(p, w - 6, h - 34, true)
   if (p.kind === 'cr') return `<div style="font-size:${big ? 14 : 11}pt;text-align:left">${esc(p.text)}</div>`
-  return `<div style="font-size:${big ? 14 : 11}pt;text-align:left;${down(p.items.length, 2)}">${p.items.map((x, i) => `<div>${i + 1}. ${x[1]}</div>`).join('')}</div>`
+  return `<div style="font-size:${big ? 14 : 11}pt;text-align:left;${down(p.items.length, 2)}">${p.items.map((x, i) => `<div>${i + 1}. ${x.slice(1).join(', ')}${x.length > 2 ? ' (any order)' : ''}</div>`).join('')}</div>`
 }
-function lay(puzzles, names, total) {
+// the letters of a drawn answer in points, as they come out on paper
+const answerLetter = (p, w, h) => p.kind === 'ws' ? (x => x / p.size * .76 * x / (x + 2))(Math.min(w, h)) : p.kind === 'su' ? (Math.min(w, h) - 4) / 9 * .62 : p.kind === 'cw' ? Math.min((w - 4) / p.rows[0].length, (h - 4) / p.rows.length, 36) * .66 : 99
+function roomy(p, name, w, h) { // does a written answer fit its place at full size? measured, because words differ in length
+  if (p.kind !== 'sc' && p.kind !== 'cr') return true
+  const m = $('measure'); m.innerHTML = `<div class="cell" style="width:${w}pt;height:${h}pt"><h4 style="font-size:14pt">${esc(name)}</h4>${answerItem(p, w, h)}</div>`
+  const c = m.firstElementChild, ok = !c || c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1; m.innerHTML = ''; return ok
+}
+function lay(puzzles, names, total, low = []) {
   const [pw, ph] = paper, out = [], side = .5, wide = (pw - side - inner(total)) * 72, high = (ph - 1) * 72, v = read()
   const page = (html, no = true) => { const n = out.length + 1, left = n % 2 ? inner(total) : side; out.push(`<div class="page" style="width:${pw}in;height:${ph}in"><div class="in" style="left:${left}in;top:.5in;width:${wide}pt;height:${high}pt">${html}</div>${no ? `<div class="no" style="left:${left}in;width:${wide}pt;bottom:.42in">${n}</div>` : ''}</div>`); return n }
   page(`<div class="fit" style="top:${high * .28}pt;height:${high * .5}pt;text-align:center;font-size:${pw > 7 ? 40 : 30}pt;line-height:1.15"><b>${esc(v.title || 'Puzzle Book')}</b><div style="font-size:.45em;margin-top:1em;line-height:1.35">${esc(v.sub)}</div><div style="font-size:.45em;margin-top:3em">${esc(v.author)}</div></div>`, false)
@@ -456,8 +465,11 @@ function lay(puzzles, names, total) {
   const first = puzzles.map((p, i) => page(puzzlePage(p, names[i], wide, high)))
   for (const kind of Object.keys(NAME)) {
     const l = puzzles.map((p, i) => [p, i]).filter(x => x[0].kind === kind); if (!l.length) continue
-    const cols = kind === 'cr' || kind === 'ws' && pw < 7 ? 1 : 2, rows = kind === 'su' ? pw > 7 ? 3 : 2 : kind === 'cr' ? 6 : 2, w = (wide - 20) / cols, top = 40, h = (high - top - 26) / rows
-    for (let k = 0; k < l.length; k += cols * rows) page(heading('Answers') + l.slice(k, k + cols * rows).map(([p, i], j) => `<div class="cell" style="left:${j % cols * (w + 20)}pt;top:${top + Math.floor(j / cols) * h}pt;width:${w}pt;height:${h - 8}pt"><h4>${esc(names[i])}, page ${first[i]}</h4>${answerItem(p, w, h - 46)}</div>`).join(''))
+    const top = 40, most = [kind === 'cr' || kind === 'ws' && pw < 7 ? 1 : 2, kind === 'su' ? pw > 7 ? 3 : 2 : kind === 'cr' ? 6 : 2], size = ([c, r]) => [(wide - 20) / c, (high - top - 26) / r]
+    const small = f => { const [w, h] = size(f); return Math.min(...l.map(([p]) => answerLetter(p, w, h - 46))) }
+    const fit = big && [most, [2, 2], [1, 4], [1, 3], [1, 2], [1, 1]].filter(f => f[0] <= most[0] && f[1] <= most[1]).find(f => small(f) >= 14 && l.every(([p, i]) => roomy(p, `${names[i]}, page 999`, size(f)[0], size(f)[1] - 8))) || (big ? [1, 1] : most), [cols, rows] = fit, [w, h] = size(fit) // large print: fewer answers on a page until their letters are large print too
+    if (big && small(fit) < 13.8) low.push([kind, small(fit)])
+    for (let k = 0; k < l.length; k += cols * rows) page(heading('Answers') + l.slice(k, k + cols * rows).map(([p, i], j) => `<div class="cell" style="left:${j % cols * (w + 20)}pt;top:${top + Math.floor(j / cols) * h}pt;width:${w}pt;height:${h - 8}pt"><h4${big ? ' style="font-size:14pt"' : ''}>${esc(names[i])}, page ${first[i]}</h4>${answerItem(p, w, h - 46)}</div>`).join(''))
   }
   return out
 }
@@ -467,7 +479,7 @@ function shrink(notes) { // text that is too long gets smaller, never cut; below
     let s = parseFloat(el.style.fontSize) || 0; const over = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1, t = !el.classList.contains('cell') ? el : el.lastElementChild.tagName === 'svg' ? el.firstElementChild : el.lastElementChild; if (t !== el) s = parseFloat(t.style.fontSize) || (t.tagName === 'H4' ? 11 : 0)
     while (s > 6 && over()) { s -= .5; t.style.fontSize = s + 'pt' }
     const n = [...document.querySelectorAll('#pages .page')].indexOf(el.closest('.page')) + 1
-    if (over()) notes.push(`Page ${n}: the text does not fit. Use fewer or shorter lines.`); else if (s && s < 9) notes.push(`Page ${n}: the text had to become very small. Use fewer or shorter lines.`); else if (s && big && s < 14 && t === el) notes.push(`Page ${n}: the text is smaller than large print. Use fewer or shorter lines.`)
+    if (over()) notes.push(`Page ${n}: the text does not fit. Use fewer or shorter lines.`); else if (s && s < 9) notes.push(`Page ${n}: the text had to become very small. Use fewer or shorter lines.`); else if (s && big && s < 14 && (t === el || t.tagName !== 'H4')) notes.push(`Page ${n}: the text is smaller than large print. Use fewer or shorter lines.`)
   }
 }
 const scale = () => document.querySelectorAll('.slot').forEach(s => { const p = s.firstElementChild, k = s.clientWidth / p.offsetWidth; p.style.transform = `scale(${k})`; s.style.height = p.offsetHeight * k + 'px' })
@@ -491,9 +503,10 @@ async function make() {
     if (p.kind) { const bad = Checker.check(p, Engine.RUDE); if (bad.length) { notes.push(`One ${NAME[p.kind].toLowerCase()} could not be finished, so it was left out of the book. To get a different ${NAME[p.kind].toLowerCase()}, use a different edition number.`); console.warn(bad[0]) } else puzzles.push(p) }
   }
   const at = {}, names = puzzles.map(p => { const n = at[p.kind] = (at[p.kind] || 0) + 1; return `${NAME[p.kind]} ${n}${p.theme ? ': ' + p.theme : p.level ? ': ' + p.level : ''}` })
-  let pages = []; if (puzzles.length) { pages = lay(puzzles, names, 24); pages = lay(puzzles, names, pages.length) }
+  let pages = []; const thin = []; if (puzzles.length) { pages = lay(puzzles, names, 24); pages = lay(puzzles, names, pages.length, thin) }
   const low = big ? puzzles.filter(p => p.letter < 13.8) : []
   if (low.length) notes.push(`The letters in ${low.length} ${low.length === 1 ? 'word search are' : 'word searches are'} only about ${Math.min(...low.map(p => p.letter)).toFixed(1)} points high. For large print, choose a smaller grid or bigger pages.`)
+  for (const [kind, pt] of thin) notes.push(`The letters in the ${NAME[kind].toLowerCase()} answers are only about ${pt.toFixed(1)} points high. For large print, choose ${kind === 'ws' ? 'a smaller grid or bigger pages' : 'fewer words in each list or bigger pages'}.`)
   $('paper').textContent = `@page{size:${paper[0]}in ${paper[1]}in;margin:0}`; $('pages').innerHTML = pages.map(p => `<div class="slot">${p}</div>`).join(''); shrink(notes); scale()
   $('state').innerHTML = puzzles.length ? `<b>${puzzles.length} ${puzzles.length === 1 ? 'puzzle' : 'puzzles'}, ${pages.length} pages.</b> We checked the puzzle answers. Look through the pages before you print.${notes.length ? `<ul class="bad">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}` : `<b class="bad">There is nothing to make yet.</b> Add some words, clues, sentences, sudoku or mazes.${notes.length ? `<ul class="bad">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}`
   $('make').disabled = false; $('save').disabled = !puzzles.length || notes.some(n => /^Page \d+: the text does not fit\./.test(n)); if (stale) old(); document.body.dataset.ready = `${puzzles.length}/${pages.length}/${notes.length}`
