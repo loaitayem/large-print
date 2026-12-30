@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Puzzle Book Maker: Print Your Own Puzzle Book</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Puzzle Book Maker: Print Your Own Puzzle Book</title>
 <!-- (c) 2026 FABROQ LLC. Terms of use: https://loaitayem.github.io/fabroq-free-tools/terms/ -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
 <meta name="description" content="Make and print your own puzzle book: word searches, crosswords, sudoku, cryptograms, word scrambles and mazes, with the answers at the back."><link rel="canonical" href="https://loaitayem.github.io/large-print/puzzle-book-maker/"><meta property="og:title" content="Free Puzzle Book Maker"><meta property="og:description" content="Make and print your own puzzle book: word searches, crosswords, sudoku, cryptograms, word scrambles and mazes, with the answers at the back."><meta property="og:url" content="https://loaitayem.github.io/large-print/puzzle-book-maker/">
@@ -16,9 +16,9 @@ textarea{min-height:140px;resize:vertical}.row{display:grid;grid-template-column
 .check{display:flex;gap:9px;align-items:center}.check input{width:20px;height:20px}
 button{font:inherit;font-weight:650;padding:11px 16px;border-radius:8px;border:1px solid var(--go);background:var(--go);color:#fff;cursor:pointer}button.plain{background:#fff;color:var(--go)}button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #f2a516;outline-offset:2px}
-#bar{position:sticky;bottom:-22px;background:var(--card);margin:0 -22px -22px;padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px}
+#bar{position:sticky;bottom:-22px;background:var(--card);margin:0 -22px -22px;padding:14px 22px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px}#make{flex:1 1 100%}#part{width:auto;flex:1 1 130px}
 #out{padding:22px;min-width:0}#state{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:18px}#state ul{margin:6px 0 0;padding-left:20px}
-#state .bad{color:#a31515}#foot{color:var(--soft);margin-top:18px;max-width:70ch}#books,#how{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:18px}#books p,#how p{margin:0}#books{margin:18px 0 0}#books a{display:inline-block;padding:6px 0;margin-right:18px;font-weight:650}
+#state .bad{color:#a31515}#foot{color:var(--soft);margin-top:18px;max-width:70ch}#how{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:18px}#how p{margin:0}
 #pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}.slot{position:relative;background:#fff;box-shadow:0 1px 5px #0003;overflow:hidden}
 .page{position:relative;background:#fff;color:#000;font-family:Arial,Helvetica,"Liberation Sans",sans-serif;transform-origin:0 0;overflow:hidden}
 .page .in{position:absolute}.page h2{margin:0;font-size:22pt;line-height:1.15;text-align:center;overflow-wrap:anywhere}#ruler{position:absolute;visibility:hidden;width:0;height:0}#measure{display:flow-root}.page .sub{text-align:center;margin:4pt 0 0}.page .no{position:absolute;text-align:center;font-size:12pt}
@@ -27,7 +27,7 @@ button{font:inherit;font-weight:650;padding:11px 16px;border-radius:8px;border:1
 .cell{position:absolute;text-align:center;overflow:hidden}.cell h4{overflow-wrap:anywhere;margin:0 0 4pt;font-size:11pt;line-height:1.2}
 .mix{display:grid;grid-template-columns:1fr 1fr;gap:0 24pt}.mix div{border-bottom:1pt solid #000;letter-spacing:.12em;padding-top:.75em}
 @media(max-width:820px){#app{display:block}#form{position:static;height:auto;border:0}#bar{bottom:0}}
-@media print{body{background:#fff}#form,#state,#foot,#books,#how,#ruler{display:none!important}#app,#pages,#out{display:block;padding:0;margin:0}.slot{box-shadow:none;break-after:page;break-inside:avoid;width:auto!important;height:auto!important;overflow:visible}.slot:last-child{break-after:auto}.page{transform:none!important}}
+@media print{body{background:#fff}#form,#state,#foot,#how,#ruler{display:none!important}#app,#pages,#out{display:block;padding:0;margin:0}.slot{box-shadow:none;break-after:page;break-inside:avoid;width:auto!important;height:auto!important;overflow:visible}.slot:last-child{break-after:auto}.page{transform:none!important}[data-part=puzzles] .back,[data-part=puzzles] .where,[data-part=answers] .slot:not(.back){display:none!important}}
 </style><style id="paper"></style></head><body><div id="app">
 <form id="form" autocomplete="off"><p><a id="home" href="https://loaitayem.github.io/large-print/">Fabroq Large Print</a></p><h1>Puzzle Book Maker</h1><p>Type your words, make the puzzles and save a book ready to print. It is free. Nothing you type leaves this device. When you make a book, this browser tries to keep your entries for next time.</p>
 <fieldset><legend>Your book</legend><label for="title">Title</label><input id="title" maxlength="90"><label for="sub">Line under the title</label><input id="sub" maxlength="120"><label for="author">Author</label><input id="author" maxlength="80"><label for="rights">Copyright line</label><input id="rights" maxlength="160">
@@ -40,8 +40,8 @@ button{font:inherit;font-weight:650;padding:11px 16px;border-radius:8px;border:1
 <fieldset><legend>Cryptograms</legend><label for="quotes">One sentence on each line. Use sentences you wrote or have permission to use.</label><textarea id="quotes" spellcheck="false"></textarea></fieldset>
 <fieldset><legend>Sudoku</legend><div class="row"><div><label for="su-Easy">Easy</label><input id="su-Easy" type="number" min="0" max="200"></div><div><label for="su-Medium">Medium</label><input id="su-Medium" type="number" min="0" max="200"></div><div><label for="su-Hard">Hard</label><input id="su-Hard" type="number" min="0" max="200"></div></div></fieldset>
 <fieldset><legend>Mazes</legend><div class="row"><div><label for="mz-12">Small</label><input id="mz-12" type="number" min="0" max="100"></div><div><label for="mz-20">Medium</label><input id="mz-20" type="number" min="0" max="100"></div><div><label for="mz-30">Large</label><input id="mz-30" type="number" min="0" max="100"></div></div></fieldset>
-<div id="bar"><button id="make" type="submit">Make the book</button><button id="save" type="button" class="plain" disabled>Save as PDF</button></div></form>
-<main id="out"><div id="state" role="status" aria-live="polite">Press “Make the book” to see your pages.</div><div id="how"><p>To keep the book, press “Save as PDF” and choose “Save as PDF” in the print window. If you see a date or a web address on the pages there, turn off “Headers and footers”.</p></div><div class="page" id="ruler" aria-hidden="true"><div id="measure"></div></div><div id="pages"></div><section id="books" aria-label="Books we made"><p>Would you like a book that is already made? Each of these has 50 large print puzzles with the answers, costs $4.99 and is yours to print at home.</p><a href="https://loaitayem.github.io/large-print/memory-lane-word-search/">Memory Lane Word Search</a> <a href="https://loaitayem.github.io/large-print/numsearch/">Number Search</a></section><div id="foot">© 2026 FABROQ LLC. You own the words you write and the books you make. You may sell your books if you have the right to use everything in them. FABROQ LLC owns the program. You need our written permission to copy, resell or share it, or to put it in another product. Nothing here takes away a right the law gives you. <a href="https://loaitayem.github.io/fabroq-free-tools/terms/">Terms of use</a></div></main></div>
+<div id="bar"><button id="make" type="submit">Make the book</button><select id="part" aria-label="What to print"><option value="all">Whole book</option><option value="puzzles">Puzzles only</option><option value="answers">Answers only</option></select><button id="save" type="button" class="plain" disabled>Save as PDF</button></div></form>
+<main id="out"><div id="state" role="status" aria-live="polite">Press “Make the book” to see your pages.</div><div id="how"><p>To keep the book, press “Save as PDF” and choose “Save as PDF” in the print window. The list beside that button lets you save the whole book, only the puzzles to hand out, or only the answers. If you see a date or a web address on the pages there, turn off “Headers and footers”.</p></div><div class="page" id="ruler" aria-hidden="true"><div id="measure"></div></div><div id="pages"></div><div id="foot">© 2026 FABROQ LLC. You own the words you write and the books you make. You may sell your books if you have the right to use everything in them. FABROQ LLC owns the program. You need our written permission to copy, resell or share it, or to put it in another product. Nothing here takes away a right the law gives you. <a href="https://loaitayem.github.io/fabroq-free-tools/terms/">Terms of use</a></div></main></div>
 <script>// Puzzle engine: makes word searches, sudoku, crosswords, cryptograms, word scrambles and mazes. No network, no storage. Same words + same edition number = same puzzles.
 const Engine = (() => {
   const rot = s => s.replace(/[A-Z]/g, c => String.fromCharCode((c.charCodeAt(0) - 52) % 26 + 65))
@@ -290,13 +290,27 @@ const Engine = (() => {
     return { kind: 'cr', text: T, code, hints: [order[1], ...shuffle(order.slice(2), r).slice(0, 2)].sort() }
   }
   function scramble({ theme, words, seed }) {
-    const r = rngOf(`sc|${seed}|${theme}`), notes = [], items = [], seen = new Set()
+    const r = rngOf(`sc|${seed}|${theme}`), notes = [], items = [], seen = new Set(), same = new Map(), key = k => [...k].sort().join(''), say = t => notes.push(`Scramble “${theme}”: ${t}`)
     for (const w of words) {
-      const k = letters(w), no = unfit(w); if (no) { notes.push(`Scramble “${theme}”: ${no}`); continue } if (seen.has(k)) continue; seen.add(k)
-      if (k.length > 24) { notes.push(`Scramble “${theme}”: “${w}” has more than 24 letters, so it was left out.${/\s/.test(w.trim()) ? ' If that word is really several words, put commas between them.' : ''}`); continue }
-      if (k.length < 4 || new Set(k).size < 3) { notes.push(`Scramble “${theme}”: “${w}” is too short to mix, so it was left out.`); continue }
-      let s = '', t = 0; do s = shuffle([...k], r).join(''); while (t++ < 3000 && (s === k || t < 2500 && (rude(s) || s.slice(0, 2) === k.slice(0, 2) || [...s].filter((c, i) => c === k[i]).length > k.length / 4)))
-      if (s !== k) items.push([s, k])
+      const k = letters(w), no = unfit(w); if (no) { say(no); continue } if (seen.has(k)) continue; seen.add(k)
+      if (k.length > 24) { say(`“${w}” has more than 24 letters, so it was left out.${/\s/.test(w.trim()) ? ' If that word is really several words, put commas between them.' : ''}`); continue }
+      if (k.length < 4) { say(`“${w}” is too short to mix, so it was left out. Use words of four letters or more.`); continue }
+      if (new Set(k).size < 3) { say(`“${w}” has too few different letters to mix, so it was left out.`); continue }
+      same.set(key(k), [...same.get(key(k)) || [], k]) // NOTE and TONE mix to the same letters: they share one line that asks for both
+    }
+    for (const all of same.values()) {
+      const k = all[0]
+      let s = '', t = 0; do s = shuffle([...k], r).join(''); while (t++ < 3000 && (all.includes(s) || t < 2500 && (rude(s) || s.slice(0, 2) === k.slice(0, 2) || [...s].filter((c, i) => c === k[i]).length > k.length / 4)))
+      if (all.length > 24) { say(`“${all.slice(0, 3).join('”, “')}” and ${all.length - 3} more words have the same letters. That is too many for one line, so they were left out.`); continue }
+      if (all.includes(s)) { // chance found nothing new: go through the orders one by one
+        const a = [...k].sort(), used = new Set(all)
+        for (;;) {
+          s = a.join(''); if (!used.has(s)) break
+          let i = a.length - 2; while (i >= 0 && a[i] >= a[i + 1]) i--; if (i < 0) break
+          let j = a.length - 1; while (a[j] <= a[i]) j--; [a[i], a[j]] = [a[j], a[i]]; a.push(...a.splice(i + 1).reverse())
+        }
+      }
+      if (!all.includes(s)) items.push([s, ...all]); else say(`“${all.join('”, “')}”: your words already use every order of these letters, so they were left out.`)
     }
     return items.length ? { kind: 'sc', theme, items, notes } : { notes }
   }
@@ -359,7 +373,7 @@ const Checker = (() => {
     for (let i = 0; i < p.text.length; i++) { const a = p.text[i], b = p.code[i]; if (!/[A-Z]/.test(a)) { if (a !== b) return ['a space or mark moved']; continue } if (a === b) return [`${a} stands for itself`]; if ((m[a] ??= b) !== b || (back[b] ??= a) !== a) return ['one letter has two codes'] }
     return p.hints.every(h => m[h]) && new Set(p.hints).size === p.hints.length ? [] : ['a hint letter is not in the text']
   }
-  const sc = p => p.items.filter(([a, b]) => a === b || [...a].sort().join('') !== [...b].sort().join('')).map(x => `${x[1]} is not mixed right`)
+  const sc = p => p.items.filter(([a, ...all]) => !all.length || all.some(b => a === b || [...a].sort().join('') !== [...b].sort().join(''))).map(x => `${x[1]} is not mixed right`)
   const mz = p => {
     const bad = [], n = p.rows * p.cols, near = Array.from({ length: n }, () => new Set())
     for (const [a, b] of p.open) { if (b - a !== p.cols && !(b - a === 1 && b % p.cols)) bad.push('an opening joins squares that do not touch'); near[a].add(b); near[b].add(a) }
@@ -386,9 +400,9 @@ const NAME = { ws: 'Word Search', su: 'Sudoku', cw: 'Crossword', cr: 'Cryptogram
 // ---------- drawing ----------
 const text = (x, y, s, size, more = '') => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dy=".36em" ${more}>${esc(s)}</text>`
 function drawWS(p, w, key) {
-  const N = p.size, c = w / N; let s = ''; if (!key) p.letter = c * .66
+  const N = p.size, c = w / N, f = !key ? .66 : big ? .76 : .7; let s = ''; if (!key) p.letter = c * .66
   if (key) for (const k in p.at) { const a = p.at[k][0], b = p.at[k].at(-1); const X = (a[1] + .5) * c, Y = (a[0] + .5) * c, L = Math.hypot(b[1] - a[1], b[0] - a[0]) * c, d = c * .82; s += `<rect x="${X - d / 2}" y="${Y - d / 2}" width="${L + d}" height="${d}" rx="${d / 2}" transform="rotate(${Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI} ${X} ${Y})" fill="#000" fill-opacity=".07" stroke="#000" stroke-width=".7"/>` }
-  p.grid.forEach((row, y) => [...row].forEach((ch, x) => { s += text((x + .5) * c, (y + .5) * c, ch, c * (key ? .7 : .66)) }))
+  p.grid.forEach((row, y) => [...row].forEach((ch, x) => { s += text((x + .5) * c, (y + .5) * c, ch, c * f) }))
   return `<svg width="${w}pt" height="${w}pt" viewBox="-1 -1 ${w + 2} ${w + 2}">${s}<rect width="${w}" height="${w}" fill="none" stroke="#000" stroke-width="${key ? .6 : 1.2}"/></svg>`
 }
 function drawSU(p, w, key) {
@@ -423,7 +437,7 @@ function head(t, s, W) { // the real height of the title and the line under it i
   do { m.innerHTML = heading(t, s, size); h = m.getBoundingClientRect().height * .75 } while (h > 110 && (size -= 1) >= 9)
   h = Math.min(Math.ceil(h) + 1, 110); size = Math.max(size, 9); m.innerHTML = ''; return [h, `<div class="fit" style="top:0;height:${h}pt">${heading(t, s, size)}</div>`]
 }
-const SUB = { ws: p => p.words.length === 1 ? 'Find 1 word.' : `Find ${p.words.length} words.`, su: () => 'Fill in 1 to 9. No number repeats in a row, a column or a box.', cw: () => '', cr: () => 'Each letter stands for another letter. The code is the same for the whole puzzle.', sc: p => p.theme && p.theme !== 'Puzzle' ? 'Put the letters in the right order. The title of this puzzle is a clue.' : 'Put the letters in the right order.', mz: () => 'Go from the top arrow to the bottom arrow.' }
+const SUB = { ws: p => p.words.length === 1 ? 'Find 1 word.' : `Find ${p.words.length} words.`, su: () => 'Fill in 1 to 9. No number repeats in a row, a column or a box.', cw: () => '', cr: () => 'Each letter stands for another letter. The code is the same for the whole puzzle.', sc: p => p.items.some(x => x.length > 2) ? 'Unscramble each line. Use all the letters for every answer.' : 'Put the letters in the right order.' + (p.theme && p.theme !== 'Puzzle' ? ' The title of this puzzle is a clue.' : ''), mz: () => 'Go from the top arrow to the bottom arrow.' }
 function puzzlePage(p, name, W, H) { // W and H: the free area in points
   const [used, title] = head(name, SUB[p.kind](p), W), base = big ? 18 : 12, top = Math.max(big ? 62 : 54, used + 5 + (p.kind === 'cw' ? 18 : 0)), foot = 26, room = H - top - foot; let body = '' // the puzzle starts under the title, however many lines it has
   const box = (y, h, cls, html, size = base) => `<div class="fit ${cls}" style="top:${y}pt;height:${h}pt;font-size:${size}pt">${html}</div>`
@@ -439,25 +453,40 @@ function puzzlePage(p, name, W, H) { // W and H: the free area in points
     }
     const hh = c * 2.5; body = box(top + 14, room - 60, '', `<svg width="${W}pt" height="${lines.length * hh}pt" viewBox="0 0 ${W} ${lines.length * hh}">${lines.map((t, y) => [...t].map((ch, x) => { const X = (W - t.length * c) / 2 + (x + .5) * c; return ch === ' ' ? '' : (/[A-Z]/.test(ch) ? `<path d="M${X - c * .4} ${y * hh + c * 1.05}h${c * .8}" stroke="#000"/>` : '') + text(X, y * hh + c * 1.65, ch, c * .8) }).join('')).join('')}</svg>`) + box(H - foot - 40, 40, 'sub', `Hint: ${p.hints.map(h => `<b>${p.code[p.text.indexOf(h)]}</b> is <b>${h}</b>`).join(', ')}`)
   }
-  if (p.kind === 'sc') { body = box(top + 6, room - 6, '', `<div class="mix" style="${down(p.items.length, 2)};column-gap:24pt">${p.items.map((x, i) => `<div>${i + 1}. ${x[0]}<br>&nbsp;</div>`).join('')}</div>`, big ? 20 : 14) }
+  if (p.kind === 'sc') { body = box(top + 6, room - 6, '', `<div class="mix" style="${down(p.items.length, 2)};column-gap:24pt">${p.items.map((x, i) => `<div>${i + 1}. ${x[0]}${x.length > 2 ? ` (${x.length - 1} words)` : ''}<br>&nbsp;</div>`).join('')}</div>`, big ? 20 : 14) }
   if (p.kind === 'mz') { body = box(top + 4, room - 4, '', drawMZ(p, W - 6, room - 40)) }
   return title + body
 }
 function answerItem(p, w, h) {
   if (p.kind === 'ws') return drawWS(p, Math.min(w, h), true); if (p.kind === 'su') return drawSU(p, Math.min(w, h) - 4, true); if (p.kind === 'cw') return drawCW(p, w - 4, h - 4, true); if (p.kind === 'mz') return drawMZ(p, w - 6, h - 34, true)
   if (p.kind === 'cr') return `<div style="font-size:${big ? 14 : 11}pt;text-align:left">${esc(p.text)}</div>`
-  return `<div style="font-size:${big ? 14 : 11}pt;text-align:left;${down(p.items.length, 2)}">${p.items.map((x, i) => `<div>${i + 1}. ${x[1]}</div>`).join('')}</div>`
+  return `<div style="font-size:${big ? 14 : 11}pt;text-align:left;${down(p.items.length, p.one ? 1 : 2)}">${p.items.map((x, i) => `<div>${i + 1}. ${x.slice(1).join(', ')}${x.length > 2 ? ' (any order)' : ''}</div>`).join('')}</div>`
 }
-function lay(puzzles, names, total) {
+// the letters of a drawn answer in points, as they come out on paper
+const answerLetter = (p, w, h) => p.kind === 'ws' ? (x => x / p.size * .76 * x / (x + 2))(Math.min(w, h)) : p.kind === 'su' ? (Math.min(w, h) - 4) / 9 * .62 : p.kind === 'cw' ? Math.min((w - 4) / p.rows[0].length, (h - 4) / p.rows.length, 36) * .66 : 99
+function roomy(p, name, w, h) { // does a written answer fit its place at full size? measured, because words differ in length
+  if (p.kind !== 'sc' && p.kind !== 'cr') return true
+  const m = $('measure'), fits = one => { p.one = one; m.innerHTML = `<div class="cell" style="width:${w}pt;height:${h}pt"><h4 style="font-size:14pt">${esc(name)}</h4>${answerItem(p, w, h)}</div>`
+  const c = m.firstElementChild, ok = !c || c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1; m.innerHTML = ''; return ok }
+  if (fits(false)) return true
+  if (p.kind === 'sc' && fits(true)) return true
+  p.one = false
+  return false
+}
+function lay(puzzles, names, total, low = []) {
   const [pw, ph] = paper, out = [], side = .5, wide = (pw - side - inner(total)) * 72, high = (ph - 1) * 72, v = read()
-  const page = (html, no = true) => { const n = out.length + 1, left = n % 2 ? inner(total) : side; out.push(`<div class="page" style="width:${pw}in;height:${ph}in"><div class="in" style="left:${left}in;top:.5in;width:${wide}pt;height:${high}pt">${html}</div>${no ? `<div class="no" style="left:${left}in;width:${wide}pt;bottom:.42in">${n}</div>` : ''}</div>`); return n }
+  const page = (html, no = true, more = '') => { const n = out.length + 1, left = n % 2 ? inner(total) : side; out.push(`<div class="page${more}" style="width:${pw}in;height:${ph}in"><div class="in" style="left:${left}in;top:.5in;width:${wide}pt;height:${high}pt">${html}</div>${no ? `<div class="no" style="left:${left}in;width:${wide}pt;bottom:.42in">${n}</div>` : ''}</div>`); return n }
   page(`<div class="fit" style="top:${high * .28}pt;height:${high * .5}pt;text-align:center;font-size:${pw > 7 ? 40 : 30}pt;line-height:1.15"><b>${esc(v.title || 'Puzzle Book')}</b><div style="font-size:.45em;margin-top:1em;line-height:1.35">${esc(v.sub)}</div><div style="font-size:.45em;margin-top:3em">${esc(v.author)}</div></div>`, false)
-  page(`<div class="fit" style="top:${high * .62}pt;height:${high * .3}pt;font-size:${big ? 16 : 11}pt">${esc(v.rights)}<p>The answers start on page ${puzzles.length + 3}.</p></div>`, false)
+  page(`<div class="fit" style="top:${high * .62}pt;height:${high * .3}pt;font-size:${big ? 16 : 11}pt">${esc(v.rights)}<p class="where">The answers start on page ${puzzles.length + 3}.</p></div>`, false)
   const first = puzzles.map((p, i) => page(puzzlePage(p, names[i], wide, high)))
   for (const kind of Object.keys(NAME)) {
     const l = puzzles.map((p, i) => [p, i]).filter(x => x[0].kind === kind); if (!l.length) continue
-    const cols = kind === 'cr' || kind === 'ws' && pw < 7 ? 1 : 2, rows = kind === 'su' ? pw > 7 ? 3 : 2 : kind === 'cr' ? 6 : 2, w = (wide - 20) / cols, top = 40, h = (high - top - 26) / rows
-    for (let k = 0; k < l.length; k += cols * rows) page(heading('Answers') + l.slice(k, k + cols * rows).map(([p, i], j) => `<div class="cell" style="left:${j % cols * (w + 20)}pt;top:${top + Math.floor(j / cols) * h}pt;width:${w}pt;height:${h - 8}pt"><h4>${esc(names[i])}, page ${first[i]}</h4>${answerItem(p, w, h - 46)}</div>`).join(''))
+    const top = 40, most = [kind === 'cr' || kind === 'ws' && pw < 7 ? 1 : 2, kind === 'su' ? pw > 7 ? 3 : 2 : kind === 'cr' ? 6 : 2], size = ([c, r]) => [(wide - 20 * (c - 1)) / c, (high - top - 26) / r]
+    const small = f => { const [w, h] = size(f); return Math.min(...l.map(([p]) => answerLetter(p, w, h - 46))) }
+    const fit = big && [most, [2, 2], [1, 4], [1, 3], [1, 2], [1, 1]].filter(f => f[0] <= most[0] && f[1] <= most[1]).find(f => small(f) >= 14 && l.every(([p, i]) => roomy(p, `${names[i]}, page 999`, size(f)[0], size(f)[1] - 8))) || (big ? [1, 1] : most), [cols, rows] = fit, [w, h] = size(fit) // large print: fewer answers on a page until their letters are large print too
+    if (big && small(fit) < 14) low.push([kind, small(fit)])
+    if (big) l.forEach(([p, i]) => roomy(p, `${names[i]}, page 999`, w, h - 8))
+    for (let k = 0; k < l.length; k += cols * rows) page(heading('Answers') + l.slice(k, k + cols * rows).map(([p, i], j) => `<div class="cell" style="left:${j % cols * (w + 20)}pt;top:${top + Math.floor(j / cols) * h}pt;width:${w}pt;height:${h - 8}pt"><h4${big ? ' style="font-size:14pt"' : ''}>${esc(names[i])}, page ${first[i]}</h4>${answerItem(p, w, h - 46)}</div>`).join(''), true, ' key')
   }
   return out
 }
@@ -467,7 +496,7 @@ function shrink(notes) { // text that is too long gets smaller, never cut; below
     let s = parseFloat(el.style.fontSize) || 0; const over = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1, t = !el.classList.contains('cell') ? el : el.lastElementChild.tagName === 'svg' ? el.firstElementChild : el.lastElementChild; if (t !== el) s = parseFloat(t.style.fontSize) || (t.tagName === 'H4' ? 11 : 0)
     while (s > 6 && over()) { s -= .5; t.style.fontSize = s + 'pt' }
     const n = [...document.querySelectorAll('#pages .page')].indexOf(el.closest('.page')) + 1
-    if (over()) notes.push(`Page ${n}: the text does not fit. Use fewer or shorter lines.`); else if (s && s < 9) notes.push(`Page ${n}: the text had to become very small. Use fewer or shorter lines.`); else if (s && big && s < 14 && t === el) notes.push(`Page ${n}: the text is smaller than large print. Use fewer or shorter lines.`)
+    if (over()) notes.push(`Page ${n}: the text does not fit. Use fewer or shorter lines.`); else if (s && s < 9) notes.push(`Page ${n}: the text had to become very small. Use fewer or shorter lines.`); else if (s && big && s < 14 && (t === el || t.tagName !== 'H4')) notes.push(`Page ${n}: the text is smaller than large print. Use fewer or shorter lines.`)
   }
 }
 const scale = () => document.querySelectorAll('.slot').forEach(s => { const p = s.firstElementChild, k = s.clientWidth / p.offsetWidth; p.style.transform = `scale(${k})`; s.style.height = p.offsetHeight * k + 'px' })
@@ -491,14 +520,16 @@ async function make() {
     if (p.kind) { const bad = Checker.check(p, Engine.RUDE); if (bad.length) { notes.push(`One ${NAME[p.kind].toLowerCase()} could not be finished, so it was left out of the book. To get a different ${NAME[p.kind].toLowerCase()}, use a different edition number.`); console.warn(bad[0]) } else puzzles.push(p) }
   }
   const at = {}, names = puzzles.map(p => { const n = at[p.kind] = (at[p.kind] || 0) + 1; return `${NAME[p.kind]} ${n}${p.theme ? ': ' + p.theme : p.level ? ': ' + p.level : ''}` })
-  let pages = []; if (puzzles.length) { pages = lay(puzzles, names, 24); pages = lay(puzzles, names, pages.length) }
+  let pages = []; const thin = []; if (puzzles.length) { pages = lay(puzzles, names, 24); pages = lay(puzzles, names, pages.length, thin) }
   const low = big ? puzzles.filter(p => p.letter < 13.8) : []
   if (low.length) notes.push(`The letters in ${low.length} ${low.length === 1 ? 'word search are' : 'word searches are'} only about ${Math.min(...low.map(p => p.letter)).toFixed(1)} points high. For large print, choose a smaller grid or bigger pages.`)
-  $('paper').textContent = `@page{size:${paper[0]}in ${paper[1]}in;margin:0}`; $('pages').innerHTML = pages.map(p => `<div class="slot">${p}</div>`).join(''); shrink(notes); scale()
+  for (const [kind, pt] of thin) notes.push(`The letters in the ${NAME[kind].toLowerCase()} answers are only about ${pt.toFixed(1)} points high. For large print, choose ${kind === 'ws' ? 'a smaller grid or bigger pages' : 'fewer words in each list or bigger pages'}.`)
+  $('paper').textContent = `@page{size:${paper[0]}in ${paper[1]}in;margin:0}`; $('pages').innerHTML = pages.map(p => `<div class="slot${p.startsWith('<div class="page key') ? ' back' : ''}">${p}</div>`).join(''); shrink(notes); scale()
   $('state').innerHTML = puzzles.length ? `<b>${puzzles.length} ${puzzles.length === 1 ? 'puzzle' : 'puzzles'}, ${pages.length} pages.</b> We checked the puzzle answers. Look through the pages before you print.${notes.length ? `<ul class="bad">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}` : `<b class="bad">There is nothing to make yet.</b> Add some words, clues, sentences, sudoku or mazes.${notes.length ? `<ul class="bad">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}`
   $('make').disabled = false; $('save').disabled = !puzzles.length || notes.some(n => /^Page \d+: the text does not fit\./.test(n)); if (stale) old(); document.body.dataset.ready = `${puzzles.length}/${pages.length}/${notes.length}`
 }
-$('form').addEventListener('submit', e => { e.preventDefault(); make() }); $('form').addEventListener('input', old); $('save').addEventListener('click', () => print()); addEventListener('resize', scale)
+$('form').addEventListener('submit', e => { e.preventDefault(); make() }); $('form').addEventListener('input', e => e && e.target === $('part') ? part() : old()); const NAMES = { all: '', puzzles: ', puzzles', answers: ', answers' }, TITLE = document.title, part = () => { document.body.dataset.part = $('part').value }; part(); addEventListener('afterprint', () => { document.title = TITLE })
+$('save').addEventListener('click', () => { part(); document.title = ($('title').value.trim() || 'Puzzle Book') + (NAMES[$('part').value] || ''); print() });; addEventListener('resize', scale) // the title becomes the name of the PDF
 if (location.hash.startsWith('#set=')) try { show(JSON.parse(decodeURIComponent(location.hash.slice(5)))) } catch { }
 make()
 </script></body></html>
