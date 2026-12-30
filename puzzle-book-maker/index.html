@@ -468,7 +468,10 @@ function roomy(p, name, w, h) { // does a written answer fit its place at full s
   if (p.kind !== 'sc' && p.kind !== 'cr') return true
   const m = $('measure'), fits = one => { p.one = one; m.innerHTML = `<div class="cell" style="width:${w}pt;height:${h}pt"><h4 style="font-size:14pt">${esc(name)}</h4>${answerItem(p, w, h)}</div>`
   const c = m.firstElementChild, ok = !c || c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1; m.innerHTML = ''; return ok }
-  return fits(false) || p.kind === 'sc' && fits(true) // long words stand under each other before they get smaller
+  if (fits(false)) return true
+  if (p.kind === 'sc' && fits(true)) return true
+  p.one = false
+  return false
 }
 function lay(puzzles, names, total, low = []) {
   const [pw, ph] = paper, out = [], side = .5, wide = (pw - side - inner(total)) * 72, high = (ph - 1) * 72, v = read()
