@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Puzzle Book Maker: Print Your Own Puzzle Book</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Puzzle Book Maker: Print Your Own Puzzle Book</title>
 <!-- (c) 2026 FABROQ LLC. Terms of use: https://loaitayem.github.io/fabroq-free-tools/terms/ -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
 <meta name="description" content="Make and print your own puzzle book: word searches, crosswords, sudoku, cryptograms, word scrambles and mazes, with the answers at the back."><link rel="canonical" href="https://loaitayem.github.io/large-print/puzzle-book-maker/"><meta property="og:title" content="Free Puzzle Book Maker"><meta property="og:description" content="Make and print your own puzzle book: word searches, crosswords, sudoku, cryptograms, word scrambles and mazes, with the answers at the back."><meta property="og:url" content="https://loaitayem.github.io/large-print/puzzle-book-maker/">
@@ -301,6 +301,15 @@ const Engine = (() => {
     for (const all of same.values()) {
       const k = all[0]
       let s = '', t = 0; do s = shuffle([...k], r).join(''); while (t++ < 3000 && (all.includes(s) || t < 2500 && (rude(s) || s.slice(0, 2) === k.slice(0, 2) || [...s].filter((c, i) => c === k[i]).length > k.length / 4)))
+      if (all.length > 24) { say(`“${all.slice(0, 3).join('”, “')}” and ${all.length - 3} more words have the same letters. That is too many for one line, so they were left out.`); continue }
+      if (all.includes(s)) { // chance found nothing new: go through the orders one by one
+        const a = [...k].sort(), used = new Set(all)
+        for (;;) {
+          s = a.join(''); if (!used.has(s)) break
+          let i = a.length - 2; while (i >= 0 && a[i] >= a[i + 1]) i--; if (i < 0) break
+          let j = a.length - 1; while (a[j] <= a[i]) j--; [a[i], a[j]] = [a[j], a[i]]; a.push(...a.splice(i + 1).reverse())
+        }
+      }
       if (!all.includes(s)) items.push([s, ...all]); else say(`“${all.join('”, “')}”: your words already use every order of these letters, so they were left out.`)
     }
     return items.length ? { kind: 'sc', theme, items, notes } : { notes }
@@ -428,7 +437,7 @@ function head(t, s, W) { // the real height of the title and the line under it i
   do { m.innerHTML = heading(t, s, size); h = m.getBoundingClientRect().height * .75 } while (h > 110 && (size -= 1) >= 9)
   h = Math.min(Math.ceil(h) + 1, 110); size = Math.max(size, 9); m.innerHTML = ''; return [h, `<div class="fit" style="top:0;height:${h}pt">${heading(t, s, size)}</div>`]
 }
-const SUB = { ws: p => p.words.length === 1 ? 'Find 1 word.' : `Find ${p.words.length} words.`, su: () => 'Fill in 1 to 9. No number repeats in a row, a column or a box.', cw: () => '', cr: () => 'Each letter stands for another letter. The code is the same for the whole puzzle.', sc: p => 'Put the letters in the right order.' + (p.theme && p.theme !== 'Puzzle' ? ' The title of this puzzle is a clue.' : '') + (p.items.some(x => x.length > 2) ? ' Where a number of words is shown, find that many. Use all the letters each time.' : ''), mz: () => 'Go from the top arrow to the bottom arrow.' }
+const SUB = { ws: p => p.words.length === 1 ? 'Find 1 word.' : `Find ${p.words.length} words.`, su: () => 'Fill in 1 to 9. No number repeats in a row, a column or a box.', cw: () => '', cr: () => 'Each letter stands for another letter. The code is the same for the whole puzzle.', sc: p => p.items.some(x => x.length > 2) ? 'Unscramble each line. Use all the letters for every answer.' : 'Put the letters in the right order.' + (p.theme && p.theme !== 'Puzzle' ? ' The title of this puzzle is a clue.' : ''), mz: () => 'Go from the top arrow to the bottom arrow.' }
 function puzzlePage(p, name, W, H) { // W and H: the free area in points
   const [used, title] = head(name, SUB[p.kind](p), W), base = big ? 18 : 12, top = Math.max(big ? 62 : 54, used + 5 + (p.kind === 'cw' ? 18 : 0)), foot = 26, room = H - top - foot; let body = '' // the puzzle starts under the title, however many lines it has
   const box = (y, h, cls, html, size = base) => `<div class="fit ${cls}" style="top:${y}pt;height:${h}pt;font-size:${size}pt">${html}</div>`
@@ -451,14 +460,15 @@ function puzzlePage(p, name, W, H) { // W and H: the free area in points
 function answerItem(p, w, h) {
   if (p.kind === 'ws') return drawWS(p, Math.min(w, h), true); if (p.kind === 'su') return drawSU(p, Math.min(w, h) - 4, true); if (p.kind === 'cw') return drawCW(p, w - 4, h - 4, true); if (p.kind === 'mz') return drawMZ(p, w - 6, h - 34, true)
   if (p.kind === 'cr') return `<div style="font-size:${big ? 14 : 11}pt;text-align:left">${esc(p.text)}</div>`
-  return `<div style="font-size:${big ? 14 : 11}pt;text-align:left;${down(p.items.length, 2)}">${p.items.map((x, i) => `<div>${i + 1}. ${x.slice(1).join(', ')}${x.length > 2 ? ' (any order)' : ''}</div>`).join('')}</div>`
+  return `<div style="font-size:${big ? 14 : 11}pt;text-align:left;${down(p.items.length, p.one ? 1 : 2)}">${p.items.map((x, i) => `<div>${i + 1}. ${x.slice(1).join(', ')}${x.length > 2 ? ' (any order)' : ''}</div>`).join('')}</div>`
 }
 // the letters of a drawn answer in points, as they come out on paper
 const answerLetter = (p, w, h) => p.kind === 'ws' ? (x => x / p.size * .76 * x / (x + 2))(Math.min(w, h)) : p.kind === 'su' ? (Math.min(w, h) - 4) / 9 * .62 : p.kind === 'cw' ? Math.min((w - 4) / p.rows[0].length, (h - 4) / p.rows.length, 36) * .66 : 99
 function roomy(p, name, w, h) { // does a written answer fit its place at full size? measured, because words differ in length
   if (p.kind !== 'sc' && p.kind !== 'cr') return true
-  const m = $('measure'); m.innerHTML = `<div class="cell" style="width:${w}pt;height:${h}pt"><h4 style="font-size:14pt">${esc(name)}</h4>${answerItem(p, w, h)}</div>`
-  const c = m.firstElementChild, ok = !c || c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1; m.innerHTML = ''; return ok
+  const m = $('measure'), fits = one => { p.one = one; m.innerHTML = `<div class="cell" style="width:${w}pt;height:${h}pt"><h4 style="font-size:14pt">${esc(name)}</h4>${answerItem(p, w, h)}</div>`
+  const c = m.firstElementChild, ok = !c || c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1; m.innerHTML = ''; return ok }
+  return fits(false) || p.kind === 'sc' && fits(true) // long words stand under each other before they get smaller
 }
 function lay(puzzles, names, total, low = []) {
   const [pw, ph] = paper, out = [], side = .5, wide = (pw - side - inner(total)) * 72, high = (ph - 1) * 72, v = read()
@@ -472,6 +482,7 @@ function lay(puzzles, names, total, low = []) {
     const small = f => { const [w, h] = size(f); return Math.min(...l.map(([p]) => answerLetter(p, w, h - 46))) }
     const fit = big && [most, [2, 2], [1, 4], [1, 3], [1, 2], [1, 1]].filter(f => f[0] <= most[0] && f[1] <= most[1]).find(f => small(f) >= 14 && l.every(([p, i]) => roomy(p, `${names[i]}, page 999`, size(f)[0], size(f)[1] - 8))) || (big ? [1, 1] : most), [cols, rows] = fit, [w, h] = size(fit) // large print: fewer answers on a page until their letters are large print too
     if (big && small(fit) < 14) low.push([kind, small(fit)])
+    if (big) l.forEach(([p, i]) => roomy(p, `${names[i]}, page 999`, w, h - 8))
     for (let k = 0; k < l.length; k += cols * rows) page(heading('Answers') + l.slice(k, k + cols * rows).map(([p, i], j) => `<div class="cell" style="left:${j % cols * (w + 20)}pt;top:${top + Math.floor(j / cols) * h}pt;width:${w}pt;height:${h - 8}pt"><h4${big ? ' style="font-size:14pt"' : ''}>${esc(names[i])}, page ${first[i]}</h4>${answerItem(p, w, h - 46)}</div>`).join(''), true, ' key')
   }
   return out
